@@ -1,5 +1,6 @@
 ///|
 /// Target runtimes for platform adapters
+#derive(Debug, Eq)
 pub(all) enum RuntimeTarget {
   Node
   Deno
@@ -7,7 +8,7 @@ pub(all) enum RuntimeTarget {
   Cloudflare
   SpinWagi
   WasmComponent
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for RuntimeTarget with fn output(self, logger) {
@@ -48,3 +49,12 @@ pub fn RuntimeTarget::is_wasm_runtime(self : RuntimeTarget) -> Bool {
     _ => false
   }
 }
+
+///|
+pub extend RuntimeTarget with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend RuntimeTarget with Eq::{not_equal, equal}
+
+///|
+pub extend RuntimeTarget with Show::{to_string, output}

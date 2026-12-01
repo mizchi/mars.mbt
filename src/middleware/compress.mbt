@@ -5,12 +5,13 @@
 
 ///|
 /// Compression encoding types
+#derive(Debug, Eq)
 pub(all) enum CompressionEncoding {
   Gzip
   Deflate
   Br // Brotli
   Identity // No compression
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for CompressionEncoding with fn output(self, logger) {
@@ -26,7 +27,7 @@ pub impl Show for CompressionEncoding with fn output(self, logger) {
 /// Compression options
 pub(all) struct CompressOptions {
   /// Minimum size to compress (bytes)
-  threshold : Int
+  threshold : Int32
   /// Preferred encodings in order
   encodings : Array[CompressionEncoding]
 }
@@ -159,7 +160,7 @@ pub fn should_compress_type(content_type : String) -> Bool {
 /// Note: This middleware sets headers; actual compression
 /// should be done by the response handler or reverse proxy
 pub fn compress(
-  options? : CompressOptions = CompressOptions::default(),
+  options~ : CompressOptions = CompressOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) {
     let accept_header = ctx.header("Accept-Encoding").unwrap_or("")
@@ -230,3 +231,12 @@ pub fn simple_compress(data : String) -> String {
   }
   buf.to_string()
 }
+
+///|
+pub extend CompressionEncoding with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend CompressionEncoding with Eq::{not_equal, equal}
+
+///|
+pub extend CompressionEncoding with Show::{to_string, output}

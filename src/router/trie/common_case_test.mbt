@@ -7,7 +7,7 @@
 
 ///|
 test "Basic Usage - GET, POST hello" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/hello")
   let _ = router.add(@router.Method::Post, "/hello")
 
@@ -34,7 +34,7 @@ test "Basic Usage - GET, POST hello" {
 
 ///|
 test "Reserved words - named parameter" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/entry/:constructor")
   let res = router.match_(@router.Method::Get, "/entry/123")
   assert_eq(res.handlers.length(), 1)
@@ -49,7 +49,7 @@ test "Reserved words - named parameter" {
 
 ///|
 test "Reserved words - wildcard" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/wild/*/card")
   let res = router.match_(@router.Method::Get, "/wild/constructor/card")
   assert_eq(res.handlers.length(), 1)
@@ -61,7 +61,7 @@ test "Reserved words - wildcard" {
 
 ///|
 test "Complex - Named Param" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/entry/:id")
   let res = router.match_(@router.Method::Get, "/entry/123")
   assert_eq(res.handlers.length(), 1)
@@ -80,7 +80,7 @@ test "Complex - Named Param" {
 
 ///|
 test "Complex - Wildcard" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/wild/*/card")
   let res = router.match_(@router.Method::Get, "/wild/xxx/card")
   assert_eq(res.handlers.length(), 1)
@@ -88,7 +88,7 @@ test "Complex - Wildcard" {
 
 ///|
 test "Complex - Regexp" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/post/:date{[0-9]+}/:title{[a-z]+}")
   let res = router.match_(@router.Method::Get, "/post/20210101/hello")
   assert_eq(res.handlers.length(), 1)
@@ -121,7 +121,7 @@ test "Complex - Regexp" {
 
 ///|
 test "Optional route - with value" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/api/animals/:type?")
   let res = router.match_(@router.Method::Get, "/api/animals/dog")
   assert_eq(res.handlers.length(), 1)
@@ -136,7 +136,7 @@ test "Optional route - with value" {
 
 ///|
 test "Optional route - without value" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/api/animals/:type?")
   let res = router.match_(@router.Method::Get, "/api/animals")
   assert_eq(res.handlers.length(), 1)
@@ -150,7 +150,7 @@ test "Optional route - without value" {
 
 ///|
 test "ALL method matches GET" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/hello")
   let _ = router.add(@router.Method::All, "/all")
   let res = router.match_(@router.Method::Get, "/all")
@@ -159,7 +159,7 @@ test "ALL method matches GET" {
 
 ///|
 test "ALL method matches POST" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "/all")
   let res = router.match_(@router.Method::Post, "/all")
   assert_eq(res.handlers.length(), 1)
@@ -171,7 +171,7 @@ test "ALL method matches POST" {
 
 ///|
 test "Trailing slash - exact match" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/book")
   let _ = router.add(@router.Method::Get, "/book/:id")
   let res = router.match_(@router.Method::Get, "/book")
@@ -190,7 +190,7 @@ test "Trailing slash - exact match" {
 
 ///|
 test "Same path multiple handlers" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/hey")
   let _ = router.add(@router.Method::Get, "/hey")
   let res = router.match_(@router.Method::Get, "/hey")
@@ -203,7 +203,7 @@ test "Same path multiple handlers" {
 
 ///|
 test "Capture group - simple" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/foo/:capture{bar|baz}")
   let res = router.match_(@router.Method::Get, "/foo/bar")
   assert_eq(res.handlers.length(), 1)
@@ -233,7 +233,7 @@ test "Capture group - simple" {
 
 ///|
 test "Unknown method" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/")
   let _ = router.add(@router.Method::All, "/all")
 
@@ -252,7 +252,7 @@ test "Unknown method" {
 
 ///|
 test "REST API - users with regex" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/users/:username{[a-z]+}")
   let _ = router.add(@router.Method::Get, "/users/:username{[a-z]+}/posts")
   let res = router.match_(@router.Method::Get, "/users/hono")
@@ -267,7 +267,7 @@ test "REST API - users with regex" {
 
 ///|
 test "Nested params - entry with comment" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/entry/:id")
   let _ = router.add(@router.Method::Get, "/entry/:id/comment/:comment_id")
   let res = router.match_(@router.Method::Get, "/entry/123")
@@ -302,7 +302,7 @@ test "Nested params - entry with comment" {
 
 ///|
 test "Multiple params - type and action" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/:type/:action")
   let res = router.match_(@router.Method::Get, "/posts/123")
   assert_eq(res.handlers.length(), 1)
@@ -327,7 +327,7 @@ test "Multiple params - type and action" {
 
 ///|
 test "Static routes of ALL and GET" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "/foo")
   let _ = router.add(@router.Method::Get, "/bar")
   let res = router.match_(@router.Method::Get, "/foo")
@@ -342,7 +342,7 @@ test "Static routes of ALL and GET" {
 
 ///|
 test "Deep nesting - 4 levels" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/a/b/c/d")
   let _ = router.add(@router.Method::Get, "/a/b/c/:id")
   let _ = router.add(@router.Method::Get, "/a/b/:c/:d")
@@ -363,7 +363,7 @@ test "Deep nesting - 4 levels" {
 
 ///|
 test "Root path" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/")
   let res = router.match_(@router.Method::Get, "/")
   assert_eq(res.handlers.length(), 1)
@@ -377,7 +377,7 @@ test "Root path" {
 
 ///|
 test "Path without leading slash" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "hello")
   let res = router.match_(@router.Method::Get, "hello")
   assert_eq(res.handlers.length(), 1)
@@ -389,7 +389,7 @@ test "Path without leading slash" {
 
 ///|
 test "Mixed static and dynamic segments" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/users/profile")
   let _ = router.add(@router.Method::Get, "/users/:id")
   let _ = router.add(@router.Method::Get, "/users/:id/settings")
@@ -416,7 +416,7 @@ test "Mixed static and dynamic segments" {
 
 ///|
 test "Different handlers for different methods" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/resource")
   let _ = router.add(@router.Method::Post, "/resource")
   let _ = router.add(@router.Method::Put, "/resource")
@@ -439,7 +439,7 @@ test "Different handlers for different methods" {
 
 ///|
 test "Numeric regex constraint" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/items/:id{[0-9]+}")
   let res1 = router.match_(@router.Method::Get, "/items/123")
   assert_eq(res1.handlers.length(), 1)
@@ -462,7 +462,7 @@ test "Numeric regex constraint" {
 
 ///|
 test "Alphabetic regex constraint" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/category/:name{[a-z]+}")
   let res1 = router.match_(@router.Method::Get, "/category/electronics")
   assert_eq(res1.handlers.length(), 1)
@@ -478,7 +478,7 @@ test "Alphabetic regex constraint" {
 
 ///|
 test "UUID-like regex constraint" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(
     @router.Method::Get,
     "/item/:uuid{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}",

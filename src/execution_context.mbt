@@ -32,7 +32,7 @@ pub fn ExecutionContext::new() -> ExecutionContext {
 pub fn ExecutionContext::wait_until(
   self : ExecutionContext,
   task : async () -> Unit,
-  name? : String = "background",
+  name~ : String = "background",
 ) -> Unit {
   if self.active {
     self.tasks.push({ task, name, })
@@ -47,7 +47,7 @@ pub impl ExecCtx for ExecutionContext with fn wait_until(self, task, name~) {
 
 ///|
 /// Get number of pending tasks
-pub fn ExecutionContext::pending_count(self : ExecutionContext) -> Int {
+pub fn ExecutionContext::pending_count(self : ExecutionContext) -> Int32 {
   self.tasks.length()
 }
 

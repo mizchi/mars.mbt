@@ -2,12 +2,12 @@
 
 ///|
 priv struct GossipMessage {
-  from : Int
+  from : Int32
   entries : Array[(String, String, EphemeralEntry)]
 }
 
 ///|
-pub fn run_gossip(config : GossipConfig, seed : Int) -> SimResult {
+pub fn run_gossip(config : GossipConfig, seed : Int32) -> SimResult {
   let rng = Rng::new(seed)
   let ns = config.base.namespaces
   let n = config.base.num_peers
@@ -20,7 +20,7 @@ pub fn run_gossip(config : GossipConfig, seed : Int) -> SimResult {
     nodes.push(SimNode::new("p\{i}"))
   }
   let pipes : Array[Array[NetPipe]] = []
-  let peer_pings : Array[Int] = []
+  let peer_pings : Array[Int32] = []
   for pc in config.base.ping_config {
     for _j in 0..<pc.count {
       peer_pings.push(pc.ping_ms)

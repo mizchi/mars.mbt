@@ -2,7 +2,7 @@ import {
   "mizchi/mars/router",
   "mizchi/mars/router/trie",
   "mizchi/x/http",
-  "moonbitlang/async/io" @async_io,
+  "moonbitlang/core/async/io" @async_io,
   "moonbitlang/async/js_async",
   "moonbitlang/x/encoding",
   "moonbitlang/core/json",
@@ -15,6 +15,7 @@ import {
 } for "wbtest"
 
 options(
+  "allow-experimental-packages": [ "moonbitlang/core/async/io" ],
   targets: {
     "context_js.mbt": [ "js" ],
     "context_native.mbt": [ "native" ],

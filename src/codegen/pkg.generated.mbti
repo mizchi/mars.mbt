@@ -17,20 +17,25 @@ pub fn validate_routes(Array[RouteSpec]) -> Array[String]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct ClientOptions {
   name : String
   base_url_field : String
   async_functions : Bool
   package_prefix : String?
-} derive(@debug.Debug)
+}
 pub fn ClientOptions::default() -> Self
 pub fn ClientOptions::new(String) -> Self
+pub fn ClientOptions::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct PathParam {
   name : String
-  position : Int
-} derive(@debug.Debug)
+  position : Int32
+}
+pub fn PathParam::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct RouteSpec {
   http_method : String
   path : String
@@ -38,13 +43,14 @@ pub(all) struct RouteSpec {
   output_type : String
   name : String
   description : String?
-} derive(@debug.Debug)
+}
 pub fn RouteSpec::delete(String, String, String, description? : String) -> Self
 pub fn RouteSpec::get(String, String, String, description? : String) -> Self
 pub fn RouteSpec::patch(String, String, String, String, description? : String) -> Self
 pub fn RouteSpec::post(String, String, String, String, description? : String) -> Self
 pub fn RouteSpec::put(String, String, String, String, description? : String) -> Self
 pub fn RouteSpec::query(String, String, String, String, description? : String) -> Self
+pub fn RouteSpec::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

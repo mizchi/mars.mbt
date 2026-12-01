@@ -81,6 +81,7 @@ pub fn[H] MatchResult::is_empty(self : MatchResult[H]) -> Bool {
 
 ///|
 /// HTTP method type
+#derive(Eq, Hash)
 pub(all) enum Method {
   Get
   Post
@@ -93,7 +94,7 @@ pub(all) enum Method {
   Trace
   Query
   All
-} derive(Eq, Hash)
+}
 
 ///|
 pub impl Show for Method with fn output(self, logger) {
@@ -149,3 +150,15 @@ pub fn Method::from_string(s : String) -> Method? {
     _ => None
   }
 }
+
+///|
+pub extend Params with Show::{to_string, output}
+
+///|
+pub extend Method with Eq::{not_equal, equal}
+
+///|
+pub extend Method with Hash::{hash, hash_combine}
+
+///|
+pub extend Method with Show::{output}

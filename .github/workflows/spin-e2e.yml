@@ -8,13 +8,15 @@ on:
       - ".github/workflows/spin-e2e.yml"
       - "examples/spin-mars-router/**"
       - "src/router/**"
-      - "moon.mod.json"
+      - "moon.mod"
+      - "moon.work"
   pull_request:
     paths:
       - ".github/workflows/spin-e2e.yml"
       - "examples/spin-mars-router/**"
       - "src/router/**"
-      - "moon.mod.json"
+      - "moon.mod"
+      - "moon.work"
   workflow_dispatch:
 
 jobs:
@@ -55,6 +57,7 @@ jobs:
         working-directory: examples/spin-mars-router
         run: |
           moon update
+          moon build --target wasm --release impl
           moon test
           pnpm install --frozen-lockfile
           pnpm exec playwright test

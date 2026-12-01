@@ -7,7 +7,7 @@
 ///|
 fn send_filtered_snapshot(
   pipe : NetPipe,
-  current_tick : Int,
+  current_tick : Int32,
   src : EphemeralStore,
   subscribed_ns : Array[String],
 ) -> Unit {
@@ -22,7 +22,10 @@ fn send_filtered_snapshot(
 }
 
 ///|
-pub fn run_filtered_star(config : FilteredStarConfig, seed : Int) -> SimResult {
+pub fn run_filtered_star(
+  config : FilteredStarConfig,
+  seed : Int32,
+) -> SimResult {
   let rng = Rng::new(seed)
   let all_ns = config.base.namespaces
   let n = config.base.num_peers

@@ -3,7 +3,7 @@
 
 ///|
 /// Extract substring from start to end index
-pub fn substring(s : String, start : Int, end : Int) -> String {
+pub fn substring(s : String, start : Int32, end : Int32) -> String {
   let buf = StringBuilder::new()
   for i, c in s {
     if i >= start && i < end {
@@ -15,7 +15,7 @@ pub fn substring(s : String, start : Int, end : Int) -> String {
 
 ///|
 /// Extract substring from start to end of string
-pub fn substring_from(s : String, start : Int) -> String {
+pub fn substring_from(s : String, start : Int32) -> String {
   let buf = StringBuilder::new()
   for i, c in s {
     if i >= start {
@@ -44,7 +44,7 @@ pub fn split_by_char(s : String, sep : Char) -> Array[String] {
 
 ///|
 /// Find first occurrence of character in string, returns -1 if not found
-pub fn find_char(s : String, c : Char) -> Int {
+pub fn find_char(s : String, c : Char) -> Int32 {
   for i, ch in s {
     if ch == c {
       return i
@@ -129,11 +129,11 @@ pub fn url_decode(s : String) -> String {
 
 ///|
 /// Convert hex character to integer, returns -1 for invalid
-pub fn hex_to_int(c : Char) -> Int {
+pub fn hex_to_int(c : Char) -> Int32 {
   match c {
-    '0'..='9' => c.to_int() - '0'.to_int()
-    'a'..='f' => c.to_int() - 'a'.to_int() + 10
-    'A'..='F' => c.to_int() - 'A'.to_int() + 10
+    '0'..<='9' => c.to_int() - '0'.to_int()
+    'a'..<='f' => c.to_int() - 'a'.to_int() + 10
+    'A'..<='F' => c.to_int() - 'A'.to_int() + 10
     _ => -1
   }
 }
@@ -142,7 +142,7 @@ pub fn hex_to_int(c : Char) -> Int {
 /// Convert character to lowercase
 pub fn char_to_lower(c : Char) -> Char {
   match c {
-    'A'..='Z' => (c.to_int() + 32).unsafe_to_char()
+    'A'..<='Z' => (c.to_int() + 32).unsafe_to_char()
     _ => c
   }
 }

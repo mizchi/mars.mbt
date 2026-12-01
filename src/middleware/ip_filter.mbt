@@ -141,7 +141,7 @@ fn ip_matches_cidr(ip : String, cidr : String) -> Bool {
 
 ///|
 /// Find character index in string
-fn find_char(s : String, c : Char) -> Int {
+fn find_char(s : String, c : Char) -> Int32 {
   for i, ch in s {
     if ch == c {
       return i
@@ -152,7 +152,7 @@ fn find_char(s : String, c : Char) -> Int {
 
 ///|
 /// Parse integer from string
-fn parse_int(s : String) -> Int? {
+fn parse_int(s : String) -> Int32? {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {
@@ -255,8 +255,8 @@ pub fn ip_filter(options : IpFilterOptions) -> @mars.Handler {
 /// IP whitelist middleware
 pub fn ip_whitelist(
   ips : Array[String],
-  ip_header? : String = "X-Forwarded-For",
-  trusted_proxies? : TrustedProxyConfig = TrustedProxyConfig::none(),
+  ip_header~ : String = "X-Forwarded-For",
+  trusted_proxies~ : TrustedProxyConfig = TrustedProxyConfig::none(),
 ) -> @mars.Handler {
   ip_filter({ ips, ip_header, whitelist: true, trusted_proxies, })
 }
@@ -265,8 +265,8 @@ pub fn ip_whitelist(
 /// IP blacklist middleware
 pub fn ip_blacklist(
   ips : Array[String],
-  ip_header? : String = "X-Forwarded-For",
-  trusted_proxies? : TrustedProxyConfig = TrustedProxyConfig::none(),
+  ip_header~ : String = "X-Forwarded-For",
+  trusted_proxies~ : TrustedProxyConfig = TrustedProxyConfig::none(),
 ) -> @mars.Handler {
   ip_filter({ ips, ip_header, whitelist: false, trusted_proxies, })
 }

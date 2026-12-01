@@ -40,6 +40,9 @@ pub impl Env for EmptyEnv with fn get_binding(_self, _name) {
 }
 
 ///|
+pub extend EmptyEnv with Env::{get_var, get_binding}
+
+///|
 /// Map-based environment (for testing and simple use cases)
 pub(all) struct MapEnv {
   vars : Map[String, String]
@@ -76,6 +79,9 @@ pub impl Env for MapEnv with fn get_var(self, name) {
 pub impl Env for MapEnv with fn get_binding(self, name) {
   self.bindings.get(name)
 }
+
+///|
+pub extend MapEnv with Env::{get_var, get_binding}
 
 ///|
 /// Trait for types that can be stored in Variables

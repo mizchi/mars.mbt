@@ -23,7 +23,7 @@ pub(all) struct Server {
   handlers : Array[Handler]
   middlewares : Array[Handler]
   /// Registered routes for mount support
-  routes : Array[(@router.Method, String, Int)]
+  routes : Array[(@router.Method, String, Int32)]
 }
 
 ///|
@@ -137,7 +137,7 @@ fn Server::match_first_handler(
 async fn Server::dispatch_to_context(
   self : Server,
   ctx : Context,
-  handler_id : Int,
+  handler_id : Int32,
 ) -> DispatchResult {
   for middleware in self.middlewares {
     if ctx.is_response_sent() {
@@ -181,7 +181,7 @@ async fn Server::match_and_dispatch(
 }
 
 ///|
-fn dispatch_fallback_status(dispatch : DispatchResult) -> Int? {
+fn dispatch_fallback_status(dispatch : DispatchResult) -> Int32? {
   if dispatch.handler_error && !dispatch.response_sent {
     Some(500)
   } else if !dispatch.response_sent {

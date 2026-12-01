@@ -3,7 +3,7 @@ extern "js" fn test_request(path : String) -> JsRequest =
   #| path => new Request("http://localhost" + path)
 
 ///|
-extern "js" fn test_status(response : JsResponse) -> Int =
+extern "js" fn test_status(response : JsResponse) -> Int32 =
   #| response => response.status
 
 ///|

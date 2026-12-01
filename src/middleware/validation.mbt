@@ -4,15 +4,16 @@
 
 ///|
 /// Validation error
+#derive(Debug, Eq)
 pub(all) enum ValidationError {
   Required(String)
   InvalidType(String, String)
-  MinLength(String, Int)
-  MaxLength(String, Int)
+  MinLength(String, Int32)
+  MaxLength(String, Int32)
   Pattern(String, String)
   Range(String, Double, Double)
   Custom(String, String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validation result
@@ -101,7 +102,7 @@ pub fn Validator::required_string(
 pub fn Validator::min_length(
   self : Validator,
   field : String,
-  min : Int,
+  min : Int32,
 ) -> Validator {
   match get_json_field(self.data, field) {
     Some(String(s)) =>
@@ -118,7 +119,7 @@ pub fn Validator::min_length(
 pub fn Validator::max_length(
   self : Validator,
   field : String,
-  max : Int,
+  max : Int32,
 ) -> Validator {
   match get_json_field(self.data, field) {
     Some(String(s)) =>
@@ -273,3 +274,9 @@ pub fn validate_body(validator_fn : (Validator) -> Validator) -> @mars.Handler {
     }
   }
 }
+
+///|
+pub extend ValidationError with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend ValidationError with Eq::{not_equal, equal}

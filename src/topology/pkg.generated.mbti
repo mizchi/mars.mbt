@@ -8,32 +8,36 @@ import {
 // Values
 pub fn collect_entries(EphemeralStore, Array[String]) -> Array[(String, String, EphemeralEntry)]
 
-pub fn count_filtered_inconsistent_pairs(Array[SimNode], Map[Int, Array[String]], Array[String]) -> Int
+pub fn count_filtered_inconsistent_pairs(Array[SimNode], Map[Int32, Array[String]], Array[String]) -> Int32
 
-pub fn count_inconsistent_pairs(Array[SimNode], Array[String]) -> Int
+pub fn count_inconsistent_pairs(Array[SimNode], Array[String]) -> Int32
 
-pub fn count_total_entries(Array[SimNode], Array[String]) -> Int
+pub fn count_total_entries(Array[SimNode], Array[String]) -> Int32
 
-pub fn pick_random_targets(Rng, Int, Int, Int) -> Array[Int]
+pub fn pick_random_targets(Rng, Int32, Int32, Int32) -> Array[Int32]
 
-pub fn run_filtered_star(FilteredStarConfig, Int) -> SimResult
+pub fn run_filtered_star(FilteredStarConfig, Int32) -> SimResult
 
-pub fn run_gossip(GossipConfig, Int) -> SimResult
+pub fn run_gossip(GossipConfig, Int32) -> SimResult
 
-pub fn run_mesh(SimConfig, Int) -> SimResult
+pub fn run_mesh(SimConfig, Int32) -> SimResult
 
-pub fn run_partition(PartitionConfig, Int) -> SimResult
+pub fn run_partition(PartitionConfig, Int32) -> SimResult
 
-pub fn run_star(SimConfig, Int) -> SimResult
+pub fn run_star(SimConfig, Int32) -> SimResult
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct EphemeralEntry {
-  value : Int
+  value : Int32
   timestamp : Double
   peer : String
-} derive(Eq, @debug.Debug)
+}
+pub fn EphemeralEntry::equal(Self, Self) -> Bool
+pub fn EphemeralEntry::not_equal(Self, Self) -> Bool
+pub fn EphemeralEntry::to_repr(Self) -> @debug.Repr
 
 pub(all) struct EphemeralStore {
   data : Map[String, Map[String, EphemeralEntry]]
@@ -42,54 +46,54 @@ pub fn EphemeralStore::get(Self, String, String) -> EphemeralEntry?
 pub fn EphemeralStore::get_all(Self, String) -> Map[String, EphemeralEntry]
 pub fn EphemeralStore::merge(Self, String, String, EphemeralEntry) -> Bool
 pub fn EphemeralStore::new() -> Self
-pub fn EphemeralStore::set(Self, String, String, Int, Double, String) -> Unit
+pub fn EphemeralStore::set(Self, String, String, Int32, Double, String) -> Unit
 
 pub(all) struct FilteredStarConfig {
   base : SimConfig
-  subscriptions : Map[Int, Array[String]]
+  subscriptions : Map[Int32, Array[String]]
 }
 
 pub(all) struct GossipConfig {
   base : SimConfig
-  fanout : Int
-  max_hops : Int
+  fanout : Int32
+  max_hops : Int32
 }
 
 type InFlightPacket
 
 pub(all) struct NetPipe {
-  delay_ticks : Int
+  delay_ticks : Int32
   queue : Array[InFlightPacket]
 }
-pub fn NetPipe::new(Int) -> Self
-pub fn NetPipe::receive(Self, Int, EphemeralStore) -> Int
-pub fn NetPipe::send_entries(Self, Int, Array[(String, String, EphemeralEntry)]) -> Unit
-pub fn NetPipe::send_snapshot(Self, Int, EphemeralStore, Array[String]) -> Unit
+pub fn NetPipe::new(Int32) -> Self
+pub fn NetPipe::receive(Self, Int32, EphemeralStore) -> Int32
+pub fn NetPipe::send_entries(Self, Int32, Array[(String, String, EphemeralEntry)]) -> Unit
+pub fn NetPipe::send_snapshot(Self, Int32, EphemeralStore, Array[String]) -> Unit
 
 pub(all) struct PartitionConfig {
   base : SimConfig
-  partition_at_tick : Int
-  reconnect_at_tick : Int
-  partitioned_peers : Array[Int]
+  partition_at_tick : Int32
+  reconnect_at_tick : Int32
+  partitioned_peers : Array[Int32]
 }
 
 pub(all) struct PingConfig {
-  ping_ms : Int
-  count : Int
+  ping_ms : Int32
+  count : Int32
 }
 
 pub(all) struct Rng {
-  mut state : Int
+  mut state : Int32
 }
-pub fn Rng::new(Int) -> Self
-pub fn Rng::next(Self) -> Int
-pub fn Rng::next_bound(Self, Int) -> Int
+pub fn Rng::new(Int32) -> Self
+pub fn Rng::next(Self) -> Int32
+pub fn Rng::next_bound(Self, Int32) -> Int32
 
 pub(all) struct SimConfig {
-  num_peers : Int
-  ticks : Int
+  num_peers : Int32
+  ticks : Int32
   ping_config : Array[PingConfig]
-  write_interval : Int
+  write_interval : Int32
   namespaces : Array[String]
 }
 
@@ -99,19 +103,23 @@ pub(all) struct SimNode {
 }
 pub fn SimNode::new(String) -> Self
 
+#derive(@debug.Debug)
 pub(all) struct SimResult {
   topology_name : String
-  convergence_tick : Int
-  total_messages : Int
+  convergence_tick : Int32
+  total_messages : Int32
   per_tick : Array[TickMetrics]
-} derive(@debug.Debug)
+}
+pub fn SimResult::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct TickMetrics {
-  tick : Int
-  total_messages_sent : Int
-  inconsistent_pairs : Int
-  total_entries : Int
-} derive(@debug.Debug)
+  tick : Int32
+  total_messages_sent : Int32
+  inconsistent_pairs : Int32
+  total_entries : Int32
+}
+pub fn TickMetrics::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

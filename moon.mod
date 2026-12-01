@@ -3,9 +3,9 @@ name = "mizchi/mars"
 version = "0.3.12"
 
 import {
-  "moonbitlang/async@0.21.3",
-  "moonbitlang/x@0.5.5",
-  "mizchi/x@0.6.1",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/x@0.5.9",
+  "mizchi/x@0.7.1",
 }
 
 readme = "README.mbt.md"

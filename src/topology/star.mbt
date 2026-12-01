@@ -1,7 +1,7 @@
 // Star Relay topology simulation
 
 ///|
-pub fn run_star(config : SimConfig, seed : Int) -> SimResult {
+pub fn run_star(config : SimConfig, seed : Int32) -> SimResult {
   let rng = Rng::new(seed)
   let ns = config.namespaces
   let n = config.num_peers

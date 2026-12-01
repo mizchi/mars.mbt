@@ -4,10 +4,11 @@
 
 ///|
 /// Webhook verification result
+#derive(Debug, Eq)
 pub(all) enum WebhookResult {
   Valid
   Invalid(String)
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for WebhookResult with fn output(self, logger) {
@@ -152,3 +153,12 @@ fn split_by_char(s : String, sep : Char) -> Array[String] {
   result.push(current.to_string())
   result
 }
+
+///|
+pub extend WebhookResult with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend WebhookResult with Eq::{not_equal, equal}
+
+///|
+pub extend WebhookResult with Show::{to_string, output}

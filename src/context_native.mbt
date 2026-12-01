@@ -4,14 +4,14 @@ pub(all) struct PlatformContext {
   /// The server connection for sending responses
   conn : @http.ServerConnection
   /// Request body reader
-  body_reader : &@async_io.Reader
+  body_reader : &@async_io.BinaryReader
 }
 
 ///|
 /// Create a new PlatformContext for native
 pub fn PlatformContext::new(
   conn : @http.ServerConnection,
-  body_reader : &@async_io.Reader,
+  body_reader : &@async_io.BinaryReader,
 ) -> PlatformContext {
   { conn, body_reader, }
 }
@@ -22,7 +22,7 @@ pub fn Context::new(
   request : @http.Request,
   params : @router.Params,
   conn : @http.ServerConnection,
-  body_reader : &@async_io.Reader,
+  body_reader : &@async_io.BinaryReader,
 ) -> Context {
   let exec_ctx = ExecutionContext::new()
   let env = EmptyEnv::new()
@@ -49,7 +49,7 @@ pub fn[E : Env, C : ExecCtx] Context::with_env(
   request : @http.Request,
   params : @router.Params,
   conn : @http.ServerConnection,
-  body_reader : &@async_io.Reader,
+  body_reader : &@async_io.BinaryReader,
   env : E,
   exec_ctx : C,
 ) -> Context {
@@ -72,11 +72,11 @@ pub fn[E : Env, C : ExecCtx] Context::with_env(
 
 ///|
 /// Read body from reader as string (native implementation)
-async fn read_body_as_string(reader : &@async_io.Reader) -> String {
+async fn read_body_as_string(reader : &@async_io.BinaryReader) -> String {
   let buf = StringBuilder::new()
   let chunk = FixedArray::make(4096, b'\x00')
   for ;; {
-    let n = reader.read(chunk) catch { _ => break }
+    let n = reader.read_into(chunk.mut_view()) catch { _ => break }
     if n == 0 {
       break
     }
@@ -105,7 +105,7 @@ pub async fn Context::body(self : Context) -> String {
 pub async fn Context::text(
   self : Context,
   body : String,
-  status? : Int,
+  status? : Int32,
 ) -> Unit {
   let status = status.unwrap_or(self.status)
   let headers = merge_headers(self.response_headers, {
@@ -123,7 +123,11 @@ pub async fn Context::text(
 
 ///|
 /// Send a JSON response (native implementation)
-pub async fn Context::json(self : Context, data : Json, status? : Int) -> Unit {
+pub async fn Context::json(
+  self : Context,
+  data : Json,
+  status? : Int32,
+) -> Unit {
   let status = status.unwrap_or(self.status)
   let headers = merge_headers(self.response_headers, {
     "Content-Type": "application/json",
@@ -143,7 +147,7 @@ pub async fn Context::json(self : Context, data : Json, status? : Int) -> Unit {
 pub async fn Context::html(
   self : Context,
   body : String,
-  status? : Int,
+  status? : Int32,
 ) -> Unit {
   let status = status.unwrap_or(self.status)
   let headers = merge_headers(self.response_headers, {
@@ -207,7 +211,7 @@ pub fn Context::conn(self : Context) -> @http.ServerConnection {
 
 ///|
 /// Get HTTP status reason phrase
-fn reason_for_status(status : Int) -> String {
+fn reason_for_status(status : Int32) -> String {
   match status {
     200 => "OK"
     201 => "Created"

@@ -8,11 +8,11 @@
 /// Timeout options
 pub(all) struct TimeoutOptions {
   /// Timeout in milliseconds
-  timeout_ms : Int
+  timeout_ms : Int32
   /// Message to send on timeout
   message : String
   /// Status code to send on timeout
-  status : Int
+  status : Int32
 }
 
 ///|
@@ -23,31 +23,31 @@ pub fn TimeoutOptions::default() -> TimeoutOptions {
 
 ///|
 /// Create timeout options
-pub fn TimeoutOptions::new(timeout_ms : Int) -> TimeoutOptions {
+pub fn TimeoutOptions::new(timeout_ms : Int32) -> TimeoutOptions {
   { ..TimeoutOptions::default(), timeout_ms, }
 }
 
 ///|
 /// Timeout context for manual checking
 pub(all) struct TimeoutContext {
-  start_time : Int
-  timeout_ms : Int
+  start_time : Int32
+  timeout_ms : Int32
   mut timed_out : Bool
 }
 
 ///|
 /// Timeout timer counter
-let timeout_timer : Ref[Int] = Ref::new(0)
+let timeout_timer : Ref[Int32] = Ref::new(0)
 
 ///|
-fn timeout_now() -> Int {
+fn timeout_now() -> Int32 {
   timeout_timer.val = timeout_timer.val + 1
   timeout_timer.val
 }
 
 ///|
 /// Create timeout context
-pub fn TimeoutContext::new(timeout_ms : Int) -> TimeoutContext {
+pub fn TimeoutContext::new(timeout_ms : Int32) -> TimeoutContext {
   { start_time: timeout_now(), timeout_ms, timed_out: false, }
 }
 
@@ -68,7 +68,7 @@ pub fn TimeoutContext::is_timed_out(self : TimeoutContext) -> Bool {
 
 ///|
 /// Get elapsed time
-pub fn TimeoutContext::elapsed(self : TimeoutContext) -> Int {
+pub fn TimeoutContext::elapsed(self : TimeoutContext) -> Int32 {
   timeout_now() - self.start_time
 }
 
@@ -82,7 +82,7 @@ pub fn TimeoutContext::mark_timed_out(self : TimeoutContext) -> Unit {
 /// Timeout middleware
 /// Sets up timeout context in request data
 pub fn timeout(
-  options? : TimeoutOptions = TimeoutOptions::default(),
+  options~ : TimeoutOptions = TimeoutOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) {
     ctx.set("_timeout_start", timeout_now().to_string())
@@ -125,7 +125,7 @@ pub async fn send_timeout_if_needed(ctx : @mars.Context) -> Bool {
 
 ///|
 /// Parse int for timeout
-fn parse_timeout_int(s : String) -> Int {
+fn parse_timeout_int(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {
@@ -143,6 +143,6 @@ pub fn timeout_timer_reset() -> Unit {
 
 ///|
 /// Advance timeout timer (for testing)
-pub fn timeout_timer_advance(ms : Int) -> Unit {
+pub fn timeout_timer_advance(ms : Int32) -> Unit {
   timeout_timer.val = timeout_timer.val + ms
 }

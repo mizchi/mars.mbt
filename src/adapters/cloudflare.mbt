@@ -4,10 +4,11 @@
 
 ///|
 /// Cloudflare KV Namespace (mock interface)
+#derive(Debug)
 pub(all) struct KVNamespace {
   name : String
   priv data : Map[String, String]
-} derive(Debug)
+}
 
 ///|
 pub fn KVNamespace::new(name : String) -> KVNamespace {
@@ -38,9 +39,10 @@ pub fn KVNamespace::delete(self : KVNamespace, key : String) -> Unit {
 
 ///|
 /// Cloudflare D1 Database (mock interface)
+#derive(Debug)
 pub(all) struct D1Database {
   name : String
-} derive(Debug)
+}
 
 ///|
 pub fn D1Database::new(name : String) -> D1Database {
@@ -49,9 +51,10 @@ pub fn D1Database::new(name : String) -> D1Database {
 
 ///|
 /// Cloudflare R2 Bucket (mock interface)
+#derive(Debug)
 pub(all) struct R2Bucket {
   name : String
-} derive(Debug)
+}
 
 ///|
 pub fn R2Bucket::new(name : String) -> R2Bucket {
@@ -198,3 +201,12 @@ pub fn cloudflare_handler(
 pub fn cloudflare_runtime() -> RuntimeTarget {
   RuntimeTarget::Cloudflare
 }
+
+///|
+pub extend D1Database with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend KVNamespace with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend R2Bucket with @moonbitlang/core/debug.Debug::{to_repr}

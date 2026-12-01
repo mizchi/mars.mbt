@@ -42,7 +42,6 @@ pub type AppHandler = (JsRequest) -> @js_async.Promise[JsResponse]
 ///|
 /// Keep imports used on JS target for deny-warn checks.
 fn keep_js_target_imports() -> Unit {
-  ignore(@async_io.Encoding::UTF8)
   ignore(@encoding.UTF8)
 }
 

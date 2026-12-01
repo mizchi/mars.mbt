@@ -1,5 +1,6 @@
 ///|
 /// Route specification for code generation
+#derive(Debug)
 pub(all) struct RouteSpec {
   /// HTTP method (GET, POST, PUT, DELETE, PATCH, QUERY)
   http_method : String
@@ -13,7 +14,7 @@ pub(all) struct RouteSpec {
   name : String
   /// Optional description for documentation
   description : String?
-} derive(Debug)
+}
 
 ///|
 /// Create a GET route spec
@@ -129,6 +130,7 @@ pub fn RouteSpec::query(
 
 ///|
 /// Client generation options
+#derive(Debug)
 pub(all) struct ClientOptions {
   /// Client struct name
   name : String
@@ -138,7 +140,7 @@ pub(all) struct ClientOptions {
   async_functions : Bool
   /// Package prefix for imports
   package_prefix : String?
-} derive(Debug)
+}
 
 ///|
 /// Default client options
@@ -159,10 +161,11 @@ pub fn ClientOptions::new(name : String) -> ClientOptions {
 
 ///|
 /// Path parameter extracted from route path
+#derive(Debug)
 pub(all) struct PathParam {
   name : String
-  position : Int
-} derive(Debug)
+  position : Int32
+}
 
 ///|
 /// Extract path parameters from a route path
@@ -202,7 +205,7 @@ fn split_path(path : String) -> Array[String] {
 
 ///|
 /// Extract substring
-fn substring(s : String, start : Int, end : Int) -> String {
+fn substring(s : String, start : Int32, end : Int32) -> String {
   let buf = StringBuilder::new()
   let mut i = 0
   for c in s {
@@ -213,3 +216,12 @@ fn substring(s : String, start : Int, end : Int) -> String {
   }
   buf.to_string()
 }
+
+///|
+pub extend RouteSpec with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend ClientOptions with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend PathParam with @moonbitlang/core/debug.Debug::{to_repr}

@@ -5,17 +5,17 @@
 ///|
 /// Rate limit entry
 priv struct RateLimitEntry {
-  count : Int
-  window : Int
+  count : Int32
+  window : Int32
 }
 
 ///|
 /// Rate limit options
 pub(all) struct RateLimitOptions {
   /// Maximum requests per window
-  limit : Int
+  limit : Int32
   /// Window size in ticks (use rate_limit_tick to advance)
-  window_size : Int
+  window_size : Int32
 }
 
 ///|
@@ -30,7 +30,7 @@ let rate_limit_store : Ref[Map[String, RateLimitEntry]] = Ref::new({})
 
 ///|
 /// Current window counter
-let rate_limit_window : Ref[Int] = Ref::new(0)
+let rate_limit_window : Ref[Int32] = Ref::new(0)
 
 ///|
 /// Clear rate limit storage (for testing)
@@ -47,7 +47,7 @@ pub fn rate_limit_tick() -> Unit {
 
 ///|
 /// Get current rate limit info for a key
-pub fn rate_limit_info(key : String) -> (Int, Int, Bool) {
+pub fn rate_limit_info(key : String) -> (Int32, Int32, Bool) {
   let store = rate_limit_store.val
   let current_window = rate_limit_window.val
   match store.get(key) {
@@ -65,7 +65,7 @@ pub fn rate_limit_info(key : String) -> (Int, Int, Bool) {
 /// Rate limit middleware with custom key extractor
 pub fn rate_limit(
   key_extractor : (@mars.Context) -> String,
-  options? : RateLimitOptions = RateLimitOptions::default(),
+  options~ : RateLimitOptions = RateLimitOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) raise Error {
     let key = key_extractor(ctx)
@@ -91,7 +91,7 @@ pub fn rate_limit(
 /// Rate limit by IP address (INSECURE: trusts all proxies)
 /// Use rate_limit_by_ip_secure for production
 pub fn rate_limit_by_ip(
-  options? : RateLimitOptions = RateLimitOptions::default(),
+  options~ : RateLimitOptions = RateLimitOptions::default(),
 ) -> @mars.Handler {
   rate_limit(
     fn(ctx) {
@@ -118,7 +118,7 @@ pub fn rate_limit_by_ip(
 
 ///|
 /// Find comma in string
-fn find_comma(s : String) -> Int {
+fn find_comma(s : String) -> Int32 {
   for i, c in s {
     if c == ',' {
       return i
@@ -129,7 +129,7 @@ fn find_comma(s : String) -> Int {
 
 ///|
 /// Safe substring for rate limit
-fn safe_substring_rate(s : String, start : Int, end : Int) -> String {
+fn safe_substring_rate(s : String, start : Int32, end : Int32) -> String {
   let buf = StringBuilder::new()
   for i, c in s {
     if i >= start && i < end {
@@ -142,7 +142,7 @@ fn safe_substring_rate(s : String, start : Int, end : Int) -> String {
 ///|
 /// Rate limit by authorization header
 pub fn rate_limit_by_auth(
-  options? : RateLimitOptions = RateLimitOptions::default(),
+  options~ : RateLimitOptions = RateLimitOptions::default(),
 ) -> @mars.Handler {
   rate_limit(
     fn(ctx) { ctx.header("Authorization").unwrap_or("anonymous") },
@@ -155,7 +155,7 @@ pub fn rate_limit_by_auth(
 /// Only trusts X-Forwarded-For from configured trusted proxies
 pub fn rate_limit_by_ip_secure(
   trusted_proxies : TrustedProxyConfig,
-  options? : RateLimitOptions = RateLimitOptions::default(),
+  options~ : RateLimitOptions = RateLimitOptions::default(),
 ) -> @mars.Handler {
   rate_limit(
     fn(ctx) { get_client_ip_for_rate_limit(ctx, trusted_proxies) },
@@ -299,7 +299,7 @@ fn ip_matches_wildcard_rate(ip : String, pattern : String) -> Bool {
 }
 
 ///|
-fn find_slash(s : String) -> Int {
+fn find_slash(s : String) -> Int32 {
   for i, c in s {
     if c == '/' {
       return i
@@ -309,7 +309,7 @@ fn find_slash(s : String) -> Int {
 }
 
 ///|
-fn safe_substring_from_rate(s : String, start : Int) -> String {
+fn safe_substring_from_rate(s : String, start : Int32) -> String {
   let buf = StringBuilder::new()
   for i, c in s {
     if i >= start {
@@ -320,7 +320,7 @@ fn safe_substring_from_rate(s : String, start : Int) -> String {
 }
 
 ///|
-fn parse_int_rate(s : String) -> Int {
+fn parse_int_rate(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {

@@ -1,24 +1,24 @@
 ///|
 test "KVNamespace basic operations" {
-  let kv = KVNamespace::new("MY_KV")
+  let kv = @adapters.KVNamespace::new("MY_KV")
   inspect(kv.name, content="MY_KV")
 }
 
 ///|
 test "D1Database creation" {
-  let db = D1Database::new("MY_DB")
+  let db = @adapters.D1Database::new("MY_DB")
   inspect(db.name, content="MY_DB")
 }
 
 ///|
 test "R2Bucket creation" {
-  let bucket = R2Bucket::new("MY_BUCKET")
+  let bucket = @adapters.R2Bucket::new("MY_BUCKET")
   inspect(bucket.name, content="MY_BUCKET")
 }
 
 ///|
 test "CloudflareEnv creation" {
-  let env = CloudflareEnv::new()
+  let env = @adapters.CloudflareEnv::new()
   inspect(env.get_var("ANY"), content="None")
   inspect(env.get_kv("ANY") is None, content="true")
   inspect(env.get_d1("ANY") is None, content="true")
@@ -27,7 +27,7 @@ test "CloudflareEnv creation" {
 
 ///|
 test "CloudflareEnv with_var" {
-  let env = CloudflareEnv::new()
+  let env = @adapters.CloudflareEnv::new()
     .with_var("API_KEY", "secret")
     .with_var("ENV", "production")
   inspect(
@@ -47,31 +47,31 @@ test "CloudflareEnv with_var" {
 
 ///|
 test "CloudflareEnv with_kv" {
-  let kv = KVNamespace::new("CACHE")
-  let env = CloudflareEnv::new().with_kv("CACHE", kv)
+  let kv = @adapters.KVNamespace::new("CACHE")
+  let env = @adapters.CloudflareEnv::new().with_kv("CACHE", kv)
   inspect(env.get_kv("CACHE") is Some(_), content="true")
   inspect(env.get_kv("OTHER") is None, content="true")
 }
 
 ///|
 test "CloudflareEnv with_d1" {
-  let db = D1Database::new("USERS")
-  let env = CloudflareEnv::new().with_d1("USERS", db)
+  let db = @adapters.D1Database::new("USERS")
+  let env = @adapters.CloudflareEnv::new().with_d1("USERS", db)
   inspect(env.get_d1("USERS") is Some(_), content="true")
   inspect(env.get_d1("OTHER") is None, content="true")
 }
 
 ///|
 test "CloudflareEnv with_r2" {
-  let bucket = R2Bucket::new("UPLOADS")
-  let env = CloudflareEnv::new().with_r2("UPLOADS", bucket)
+  let bucket = @adapters.R2Bucket::new("UPLOADS")
+  let env = @adapters.CloudflareEnv::new().with_r2("UPLOADS", bucket)
   inspect(env.get_r2("UPLOADS") is Some(_), content="true")
   inspect(env.get_r2("OTHER") is None, content="true")
 }
 
 ///|
 test "CloudflareEnv to_map_env converts vars" {
-  let cf_env = CloudflareEnv::new()
+  let cf_env = @adapters.CloudflareEnv::new()
     .with_var("SECRET", "value123")
     .with_var("MODE", "dev")
   let map_env = cf_env.to_map_env()
@@ -91,10 +91,10 @@ test "CloudflareEnv to_map_env converts vars" {
 
 ///|
 test "CloudflareEnv to_map_env includes bindings info" {
-  let cf_env = CloudflareEnv::new()
-    .with_kv("CACHE", KVNamespace::new("CACHE"))
-    .with_d1("DB", D1Database::new("DB"))
-    .with_r2("BUCKET", R2Bucket::new("BUCKET"))
+  let cf_env = @adapters.CloudflareEnv::new()
+    .with_kv("CACHE", @adapters.KVNamespace::new("CACHE"))
+    .with_d1("DB", @adapters.D1Database::new("DB"))
+    .with_r2("BUCKET", @adapters.R2Bucket::new("BUCKET"))
   let map_env = cf_env.to_map_env()
   inspect(
     map_env.get_binding("kv:CACHE"),
@@ -118,11 +118,11 @@ test "CloudflareEnv to_map_env includes bindings info" {
 
 ///|
 test "CloudflareEnv chained builder pattern" {
-  let env = CloudflareEnv::new()
+  let env = @adapters.CloudflareEnv::new()
     .with_var("KEY", "value")
-    .with_kv("KV", KVNamespace::new("KV"))
-    .with_d1("D1", D1Database::new("D1"))
-    .with_r2("R2", R2Bucket::new("R2"))
+    .with_kv("KV", @adapters.KVNamespace::new("KV"))
+    .with_d1("D1", @adapters.D1Database::new("D1"))
+    .with_r2("R2", @adapters.R2Bucket::new("R2"))
   inspect(
     env.get_var("KEY"),
     content=(

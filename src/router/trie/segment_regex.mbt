@@ -1,20 +1,20 @@
 ///|
 priv struct ParsedAtom {
   atom : RegexAtom
-  next : Int
+  next : Int32
 }
 
 ///|
 priv struct ParsedChar {
   char : UInt16
-  next : Int
+  next : Int32
 }
 
 ///|
 priv struct ParsedQuantifier {
-  min : Int
-  max : Int
-  next : Int
+  min : Int32
+  max : Int32
+  next : Int32
 }
 
 ///|
@@ -35,7 +35,7 @@ fn is_regex_meta_char(c : UInt16) -> Bool {
 }
 
 ///|
-fn parse_class_char(pattern : String, index : Int) -> ParsedChar? {
+fn parse_class_char(pattern : String, index : Int32) -> ParsedChar? {
   if index >= pattern.length() {
     return None
   }
@@ -47,7 +47,7 @@ fn parse_class_char(pattern : String, index : Int) -> ParsedChar? {
 }
 
 ///|
-fn parse_char_class(pattern : String, start : Int) -> ParsedAtom? {
+fn parse_char_class(pattern : String, start : Int32) -> ParsedAtom? {
   let mut index = start + 1
   let mut negated = false
   if index < pattern.length() && pattern[index] == '^'.to_int().to_uint16() {
@@ -86,7 +86,7 @@ fn parse_char_class(pattern : String, start : Int) -> ParsedAtom? {
 }
 
 ///|
-fn parse_atom(pattern : String, start : Int) -> ParsedAtom? {
+fn parse_atom(pattern : String, start : Int32) -> ParsedAtom? {
   if start >= pattern.length() {
     return None
   }
@@ -114,7 +114,7 @@ fn is_ascii_digit(c : UInt16) -> Bool {
 }
 
 ///|
-fn parse_number_until(pattern : String, start : Int, end : Int) -> Int? {
+fn parse_number_until(pattern : String, start : Int32, end : Int32) -> Int32? {
   if start >= end {
     return None
   }
@@ -130,7 +130,7 @@ fn parse_number_until(pattern : String, start : Int, end : Int) -> Int? {
 }
 
 ///|
-fn parse_brace_quantifier(pattern : String, start : Int) -> ParsedQuantifier? {
+fn parse_brace_quantifier(pattern : String, start : Int32) -> ParsedQuantifier? {
   let mut index = start + 1
   while index < pattern.length() && pattern[index] != '}'.to_int().to_uint16() {
     index += 1
@@ -172,7 +172,7 @@ fn parse_brace_quantifier(pattern : String, start : Int) -> ParsedQuantifier? {
 }
 
 ///|
-fn parse_quantifier(pattern : String, start : Int) -> ParsedQuantifier {
+fn parse_quantifier(pattern : String, start : Int32) -> ParsedQuantifier {
   if start >= pattern.length() {
     return { min: 1, max: 1, next: start, }
   }
@@ -205,7 +205,7 @@ fn char_in_class(c : UInt16, ranges : Array[(UInt16, UInt16)]) -> Bool {
 }
 
 ///|
-fn atom_matches(atom : RegexAtom, s : String, index : Int) -> Bool {
+fn atom_matches(atom : RegexAtom, s : String, index : Int32) -> Bool {
   if index >= s.length() {
     return false
   }
@@ -227,9 +227,9 @@ fn atom_matches(atom : RegexAtom, s : String, index : Int) -> Bool {
 ///|
 fn match_sequence_from(
   pattern : String,
-  pattern_index : Int,
+  pattern_index : Int32,
   s : String,
-  s_index : Int,
+  s_index : Int32,
 ) -> Bool {
   if pattern_index >= pattern.length() {
     return s_index == s.length()
@@ -266,8 +266,8 @@ fn match_sequence(pattern : String, s : String) -> Bool {
 ///|
 fn matches_top_level_alternative(
   pattern : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   s : String,
 ) -> Bool {
   let alt = pattern.view(start_offset=start, end_offset=end).to_owned()

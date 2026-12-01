@@ -1,6 +1,7 @@
 ///|
 /// Handler ID for storing handlers
-pub(all) struct HandlerId(Int) derive(Eq, Hash, Debug)
+#derive(Eq, Hash, Debug)
+pub(all) struct HandlerId(Int32)
 
 ///|
 pub impl Show for HandlerId with fn output(self, logger) {
@@ -21,3 +22,15 @@ pub(open) trait Router {
   /// Match a request and return matching handler IDs with params
   fn match_(Self, Method, String) -> MatchResult[HandlerId]
 }
+
+///|
+pub extend HandlerId with Eq::{not_equal, equal}
+
+///|
+pub extend HandlerId with Hash::{hash, hash_combine}
+
+///|
+pub extend HandlerId with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend HandlerId with Show::{to_string, output}

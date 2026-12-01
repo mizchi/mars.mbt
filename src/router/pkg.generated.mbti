@@ -10,7 +10,15 @@ import {
 // Errors
 
 // Types and methods
-pub(all) struct HandlerId(Int) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct HandlerId(Int32)
+pub fn HandlerId::equal(Self, Self) -> Bool
+pub fn HandlerId::hash(Self) -> Int32
+pub fn HandlerId::hash_combine(Self, Hasher) -> Unit
+pub fn HandlerId::not_equal(Self, Self) -> Bool
+pub fn HandlerId::output(Self, &Logger) -> Unit
+pub fn HandlerId::to_repr(Self) -> @debug.Repr
+pub fn HandlerId::to_string(Self) -> String
 pub impl Show for HandlerId
 
 pub(all) struct MatchResult[H] {
@@ -19,6 +27,7 @@ pub(all) struct MatchResult[H] {
 pub fn[H] MatchResult::empty() -> Self[H]
 pub fn[H] MatchResult::is_empty(Self[H]) -> Bool
 
+#derive(Eq, Hash)
 pub(all) enum Method {
   Get
   Post
@@ -31,8 +40,13 @@ pub(all) enum Method {
   Trace
   Query
   All
-} derive(Eq, Hash)
+}
+pub fn Method::equal(Self, Self) -> Bool
 pub fn Method::from_string(String) -> Self?
+pub fn Method::hash(Self) -> Int32
+pub fn Method::hash_combine(Self, Hasher) -> Unit
+pub fn Method::not_equal(Self, Self) -> Bool
+pub fn Method::output(Self, &Logger) -> Unit
 pub fn Method::to_string(Self) -> String
 pub impl Show for Method
 
@@ -43,8 +57,10 @@ pub fn Params::clone(Self) -> Self
 pub fn Params::get(Self, String) -> String?
 pub fn Params::is_empty(Self) -> Bool
 pub fn Params::new() -> Self
+pub fn Params::output(Self, &Logger) -> Unit
 pub fn Params::set(Self, String, String) -> Unit
 pub fn Params::to_map(Self) -> Map[String, String]
+pub fn Params::to_string(Self) -> String
 pub fn Params::with_param(Self, String, String) -> Self
 pub impl Show for Params
 

@@ -6,9 +6,9 @@
 /// Cache-Control options
 pub(all) struct CacheOptions {
   /// Max age in seconds
-  max_age : Int
+  max_age : Int32
   /// Shared max age (CDN) in seconds
-  s_maxage : Int
+  s_maxage : Int32
   /// Public cache
   public_ : Bool
   /// Private cache only
@@ -40,7 +40,7 @@ pub fn CacheOptions::no_cache() -> CacheOptions {
 
 ///|
 /// Public cache with max age
-pub fn CacheOptions::public_(max_age : Int) -> CacheOptions {
+pub fn CacheOptions::public_(max_age : Int32) -> CacheOptions {
   {
     max_age,
     s_maxage: 0,
@@ -55,7 +55,7 @@ pub fn CacheOptions::public_(max_age : Int) -> CacheOptions {
 
 ///|
 /// Private cache with max age
-pub fn CacheOptions::private_(max_age : Int) -> CacheOptions {
+pub fn CacheOptions::private_(max_age : Int32) -> CacheOptions {
   {
     max_age,
     s_maxage: 0,
@@ -70,7 +70,7 @@ pub fn CacheOptions::private_(max_age : Int) -> CacheOptions {
 
 ///|
 /// Immutable content (versioned assets)
-pub fn CacheOptions::immutable(max_age : Int) -> CacheOptions {
+pub fn CacheOptions::immutable(max_age : Int32) -> CacheOptions {
   {
     max_age,
     s_maxage: 0,
@@ -85,7 +85,7 @@ pub fn CacheOptions::immutable(max_age : Int) -> CacheOptions {
 
 ///|
 /// CDN-optimized cache
-pub fn CacheOptions::cdn(max_age : Int, s_maxage : Int) -> CacheOptions {
+pub fn CacheOptions::cdn(max_age : Int32, s_maxage : Int32) -> CacheOptions {
   {
     max_age,
     s_maxage,
@@ -101,8 +101,8 @@ pub fn CacheOptions::cdn(max_age : Int, s_maxage : Int) -> CacheOptions {
 ///|
 /// Stale-while-revalidate pattern
 pub fn CacheOptions::stale_while_revalidate(
-  max_age : Int,
-  stale_time : Int,
+  max_age : Int32,
+  stale_time : Int32,
 ) -> CacheOptions {
   // Note: stale-while-revalidate requires custom header building
   {

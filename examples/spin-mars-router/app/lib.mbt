@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct RouteResponse {
-  status : Int
+  status : Int32
   body : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for RouteResponse with fn output(self, logger) {
@@ -50,3 +51,12 @@ pub fn route(method_name : String, path : String) -> RouteResponse {
     _ => { status: 500, body: "unexpected handler id", }
   }
 }
+
+///|
+pub extend RouteResponse with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend RouteResponse with Eq::{not_equal, equal}
+
+///|
+pub extend RouteResponse with Show::{to_string, output}

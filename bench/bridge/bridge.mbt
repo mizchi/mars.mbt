@@ -8,7 +8,7 @@ pub fn add_route(
   router : @trie.TrieRouter,
   meth : String,
   path : String,
-) -> Int {
+) -> Int32 {
   let @router.HandlerId(id) = router.add(
     @router.Method::from_string(meth).unwrap(),
     path,
@@ -21,7 +21,7 @@ pub fn match_count(
   router : @trie.TrieRouter,
   meth : String,
   path : String,
-) -> Int {
+) -> Int32 {
   router.match_(@router.Method::from_string(meth).unwrap(), path).handlers.length()
 }
 
@@ -31,13 +31,12 @@ pub fn match_json(
   meth : String,
   path : String,
 ) -> String {
-  router.match_(@router.Method::from_string(meth).unwrap(), path).handlers
-  .map(fn(entry) {
+  let handlers = router.match_(@router.Method::from_string(meth).unwrap(), path).handlers
+  let results = handlers.map(fn(entry) {
     let (@router.HandlerId(id), params) = entry
     ToJson::to_json((id, params.to_map()))
   })
-  .to_json()
-  .stringify()
+  Json::array(results).stringify()
 }
 
 ///|
