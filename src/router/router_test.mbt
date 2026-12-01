@@ -1,22 +1,22 @@
 ///|
 test "Method::to_string" {
-  inspect(Method::Get.to_string(), content="GET")
-  inspect(Method::Post.to_string(), content="POST")
-  inspect(Method::Query.to_string(), content="QUERY")
-  inspect(Method::All.to_string(), content="ALL")
+  inspect(@router.Method::Get.to_string(), content="GET")
+  inspect(@router.Method::Post.to_string(), content="POST")
+  inspect(@router.Method::Query.to_string(), content="QUERY")
+  inspect(@router.Method::All.to_string(), content="ALL")
 }
 
 ///|
 test "Method::from_string" {
-  inspect(Method::from_string("GET"), content="Some(GET)")
-  inspect(Method::from_string("POST"), content="Some(POST)")
-  inspect(Method::from_string("QUERY"), content="Some(QUERY)")
-  inspect(Method::from_string("INVALID"), content="None")
+  inspect(@router.Method::from_string("GET"), content="Some(GET)")
+  inspect(@router.Method::from_string("POST"), content="Some(POST)")
+  inspect(@router.Method::from_string("QUERY"), content="Some(QUERY)")
+  inspect(@router.Method::from_string("INVALID"), content="None")
 }
 
 ///|
 test "Params basic operations" {
-  let params = Params::new()
+  let params = @router.Params::new()
   assert_true(params.is_empty())
   params.set("id", "123")
   assert_false(params.is_empty())
@@ -31,6 +31,6 @@ test "Params basic operations" {
 
 ///|
 test "MatchResult::empty" {
-  let result : MatchResult[Int] = MatchResult::empty()
+  let result : @router.MatchResult[Int32] = @router.MatchResult::empty()
   assert_true(result.is_empty())
 }

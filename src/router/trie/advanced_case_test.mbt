@@ -9,7 +9,7 @@
 
 ///|
 test "Multi match - Blog - GET /" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "*")
   let _ = router.add(@router.Method::Get, "*")
   let _ = router.add(@router.Method::Get, "/entry")
@@ -23,7 +23,7 @@ test "Multi match - Blog - GET /" {
 
 ///|
 test "Multi match - Blog - GET /entry/123" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "*")
   let _ = router.add(@router.Method::Get, "*")
   let _ = router.add(@router.Method::Get, "/entry")
@@ -45,7 +45,7 @@ test "Multi match - Blog - GET /entry/123" {
 
 ///|
 test "Multi match - Blog - GET /entry/123/comment/456" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "*")
   let _ = router.add(@router.Method::Get, "*")
   let _ = router.add(@router.Method::Get, "/entry")
@@ -72,7 +72,7 @@ test "Multi match - Blog - GET /entry/123/comment/456" {
 
 ///|
 test "Multi match - Blog - POST /entry" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "*")
   let _ = router.add(@router.Method::Get, "*")
   let _ = router.add(@router.Method::Get, "/entry")
@@ -88,7 +88,7 @@ test "Multi match - Blog - POST /entry" {
 
 ///|
 test "Multi match - Blog - DELETE /entry" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "*")
   let _ = router.add(@router.Method::Get, "*")
   let _ = router.add(@router.Method::Get, "/entry")
@@ -108,7 +108,7 @@ test "Multi match - Blog - DELETE /entry" {
 
 ///|
 test "Star routes - top" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/")
   let _ = router.add(@router.Method::Get, "/*")
   let _ = router.add(@router.Method::Get, "*")
@@ -120,7 +120,7 @@ test "Star routes - top" {
 
 ///|
 test "Star routes - under path" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/")
   let _ = router.add(@router.Method::Get, "/*")
   let _ = router.add(@router.Method::Get, "*")
@@ -137,7 +137,7 @@ test "Star routes - under path" {
 
 ///|
 test "Default/Fallback - specific and fallback" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/api/abc")
   let _ = router.add(@router.Method::Get, "/api/*")
   let res = router.match_(@router.Method::Get, "/api/abc")
@@ -153,7 +153,7 @@ test "Default/Fallback - specific and fallback" {
 
 ///|
 test "Registration order - middleware then handler" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "*")
   let _ = router.add(@router.Method::Get, "/:type/:action")
   let res = router.match_(@router.Method::Get, "/posts/123")
@@ -162,7 +162,7 @@ test "Registration order - middleware then handler" {
 
 ///|
 test "Registration order - handler then fallback" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/:type/:action")
   let _ = router.add(@router.Method::Get, "*")
   let res = router.match_(@router.Method::Get, "/posts/123")
@@ -175,7 +175,7 @@ test "Registration order - handler then fallback" {
 
 ///|
 test "Duplicate param name - self" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/:id/:id")
   let res = router.match_(@router.Method::Get, "/123/456")
   assert_eq(res.handlers.length(), 1)
@@ -193,7 +193,7 @@ test "Duplicate param name - self" {
 
 ///|
 test "Duplicate param name - different routes" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/:id/:action")
   let _ = router.add(@router.Method::Get, "/posts/:id")
   let res = router.match_(@router.Method::Get, "/posts/get")
@@ -227,7 +227,7 @@ test "Duplicate param name - different routes" {
 
 ///|
 test "Long prefix then star - GET /" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/long/prefix/*")
   let _ = router.add(@router.Method::Get, "/long/*")
   let _ = router.add(@router.Method::Get, "*")
@@ -238,7 +238,7 @@ test "Long prefix then star - GET /" {
 
 ///|
 test "Long prefix then star - GET /long/prefix" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/long/prefix/*")
   let _ = router.add(@router.Method::Get, "/long/*")
   let _ = router.add(@router.Method::Get, "*")
@@ -249,7 +249,7 @@ test "Long prefix then star - GET /long/prefix" {
 
 ///|
 test "Long prefix then star - GET /long/prefix/test" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/long/prefix/*")
   let _ = router.add(@router.Method::Get, "/long/*")
   let _ = router.add(@router.Method::Get, "*")
@@ -264,7 +264,7 @@ test "Long prefix then star - GET /long/prefix/test" {
 
 ///|
 test "ALL and Star" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "/x")
   let _ = router.add(@router.Method::Get, "*")
   let res = router.match_(@router.Method::Get, "/x")
@@ -277,7 +277,7 @@ test "ALL and Star" {
 
 ///|
 test "GET star, ALL static, GET star" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "*")
   let _ = router.add(@router.Method::All, "/x")
   let _ = router.add(@router.Method::Get, "*")
@@ -292,7 +292,7 @@ test "GET star, ALL static, GET star" {
 
 ///|
 test "API routes - middleware and handlers" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/api/*")
   let _ = router.add(@router.Method::Get, "/api")
   let _ = router.add(@router.Method::Get, "/api/posts")
@@ -309,7 +309,7 @@ test "API routes - middleware and handlers" {
 
 ///|
 test "Params per handler" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "*")
   let _ = router.add(@router.Method::Get, "/entry/:id/*")
   let _ = router.add(@router.Method::Get, "/entry/:id/:action")
@@ -336,7 +336,7 @@ test "Params per handler" {
 
 ///|
 test "Page with fallback" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/page")
   let _ = router.add(@router.Method::All, "*")
   let res = router.match_(@router.Method::Get, "/page")
@@ -349,7 +349,7 @@ test "Page with fallback" {
 
 ///|
 test "Non-ASCII - special characters" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "/$/*")
   let _ = router.add(@router.Method::Get, "/$/:name")
   let res = router.match_(@router.Method::Get, "/$/hono")
@@ -371,7 +371,7 @@ test "Non-ASCII - special characters" {
 
 ///|
 test "Complex nested - wildcard, star, static" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::All, "*")
   let _ = router.add(@router.Method::All, "/a/*")
   let _ = router.add(@router.Method::Get, "/a/foo")
@@ -387,7 +387,7 @@ test "Complex nested - wildcard, star, static" {
 
 ///|
 test "GET star, GET static, ALL star" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/y/*")
   let _ = router.add(@router.Method::Get, "/y/a")
   let _ = router.add(@router.Method::All, "/y/b/*")
@@ -402,7 +402,7 @@ test "GET star, GET static, ALL star" {
 
 ///|
 test "Multiple optional parameters - both provided" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/v1/:version?/:platform?")
   let res = router.match_(@router.Method::Get, "/v1/123/abc")
   assert_eq(res.handlers.length(), 1)
@@ -423,7 +423,7 @@ test "Multiple optional parameters - both provided" {
 
 ///|
 test "Multiple optional parameters - one provided" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/v1/:version?/:platform?")
   let res = router.match_(@router.Method::Get, "/v1/123")
   assert_eq(res.handlers.length(), 1)
@@ -439,7 +439,7 @@ test "Multiple optional parameters - one provided" {
 
 ///|
 test "Multiple optional parameters - none provided" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let _ = router.add(@router.Method::Get, "/v1/:version?/:platform?")
   let res = router.match_(@router.Method::Get, "/v1")
   assert_eq(res.handlers.length(), 1)

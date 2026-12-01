@@ -120,7 +120,7 @@ pub impl Eq for Pattern with fn equal(self, other) {
 
 ///|
 /// Find index of substring in string
-fn index_of(s : String, needle : String) -> Int {
+fn index_of(s : String, needle : String) -> Int32 {
   let s_len = s.length()
   let n_len = needle.length()
   if n_len == 0 {
@@ -230,3 +230,9 @@ pub fn check_optional_parameter(path : String) -> Array[String]? {
     Some(unique)
   }
 }
+
+///|
+pub extend Pattern with Show::{to_string, output}
+
+///|
+pub extend Pattern with Eq::{not_equal, equal}

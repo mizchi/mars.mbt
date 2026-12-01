@@ -1,8 +1,8 @@
 ///|
 async test "ws echo endpoint" {
   @async.with_task_group(group => {
-    let app = build_app()
-    let handler = build_server_handler(app)
+    let app = @app.build_app()
+    let handler = @app.build_server_handler(app)
     let server = @http.Server::new(host="127.0.0.1", port=0)
     defer server.close()
     let port = server.port()

@@ -1,9 +1,9 @@
 ///|
 /// Handler set with metadata for scoring
 pub(all) struct HandlerSet {
-  handler_id : Int
+  handler_id : Int32
   possible_keys : Array[String]
-  score : Int
+  score : Int32
 }
 
 ///|
@@ -25,7 +25,7 @@ pub fn Node::new() -> Node {
 
 ///|
 /// Create a new node with an initial method and handler
-pub fn Node::with_handler(meth : String, handler_id : Int) -> Node {
+pub fn Node::with_handler(meth : String, handler_id : Int32) -> Node {
   let methods : Map[String, Array[HandlerSet]] = Map::new()
   let handler_set : HandlerSet = { handler_id, possible_keys: [], score: 0, }
   methods.set(meth, [handler_set])
@@ -39,9 +39,9 @@ pub fn Node::insert(
   self : Node,
   meth : String,
   path : String,
-  handler_id : Int,
-  order : Int,
-) -> Int {
+  handler_id : Int32,
+  order : Int32,
+) -> Int32 {
   let mut cur_node = self
   let parts = split_routing_path(path)
   let possible_keys : Array[String] = []
@@ -116,9 +116,9 @@ fn dedupe_strings(arr : Array[String]) -> Array[String] {
 ///|
 /// Handler with extracted parameters
 pub(all) struct HandlerParamsSet {
-  handler_id : Int
+  handler_id : Int32
   params : @router.Params
-  score : Int
+  score : Int32
   possible_keys : Array[String]
 }
 
@@ -146,7 +146,7 @@ fn search_recursive(
   node : Node,
   meth : String,
   parts : Array[String],
-  index : Int,
+  index : Int32,
   params : @router.Params,
   results : Array[HandlerParamsSet],
 ) -> Unit {
@@ -223,7 +223,7 @@ fn search_param(
   child : Node,
   meth : String,
   parts : Array[String],
-  index : Int,
+  index : Int32,
   name : String,
   params : @router.Params,
   results : Array[HandlerParamsSet],

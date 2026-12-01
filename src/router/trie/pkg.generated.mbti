@@ -18,16 +18,16 @@ pub fn split_routing_path(String) -> Array[String]
 
 // Types and methods
 pub(all) struct HandlerParamsSet {
-  handler_id : Int
+  handler_id : Int32
   params : @router.Params
-  score : Int
+  score : Int32
   possible_keys : Array[String]
 }
 
 pub(all) struct HandlerSet {
-  handler_id : Int
+  handler_id : Int32
   possible_keys : Array[String]
-  score : Int
+  score : Int32
 }
 
 pub(all) struct Node {
@@ -35,22 +35,26 @@ pub(all) struct Node {
   children : Map[String, Node]
   patterns : Array[Pattern]
 }
-pub fn Node::insert(Self, String, String, Int, Int) -> Int
+pub fn Node::insert(Self, String, String, Int32, Int32) -> Int32
 pub fn Node::new() -> Self
 pub fn Node::search(Self, String, String) -> Array[HandlerParamsSet]
-pub fn Node::with_handler(String, Int) -> Self
+pub fn Node::with_handler(String, Int32) -> Self
 
 pub(all) enum Pattern {
   Wildcard
   Param(String)
   ParamWithRegex(String, String)
 }
+pub fn Pattern::equal(Self, Self) -> Bool
+pub fn Pattern::not_equal(Self, Self) -> Bool
+pub fn Pattern::output(Self, &Logger) -> Unit
+pub fn Pattern::to_string(Self) -> String
 pub impl Eq for Pattern
 pub impl Show for Pattern
 
 pub(all) struct TrieRouter {
   root : Node
-  mut order : Int
+  mut order : Int32
 }
 pub fn TrieRouter::add(Self, @router.Method, String) -> @router.HandlerId
 pub fn TrieRouter::match_(Self, @router.Method, String) -> @router.MatchResult[@router.HandlerId]

@@ -4,13 +4,13 @@ package "websocket-echo-example/app"
 import {
   "mizchi/mars",
   "mizchi/x/http",
-  "moonbitlang/async/io",
+  "moonbitlang/core/async/io",
 }
 
 // Values
 pub fn build_app() -> @mars.Server
 
-pub fn build_server_handler(@mars.Server) -> async (@http.Request, &@io.Reader, @http.ServerConnection) -> Unit
+pub fn build_server_handler(@mars.Server) -> async (@http.Request, &@io.BinaryReader, @http.ServerConnection) -> Unit
 
 // Errors
 

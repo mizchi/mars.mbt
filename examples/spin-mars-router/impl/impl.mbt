@@ -1,30 +1,30 @@
 ///|
-fn ffi_get_arguments(retptr : Int) -> Int = "wasi:cli/environment@0.2.9" "get-arguments"
+fn ffi_get_arguments(retptr : Int32) -> Int32 = "wasi:cli/environment@0.2.9" "get-arguments"
 
 ///|
-fn ffi_get_environment(retptr : Int) -> Int = "wasi:cli/environment@0.2.9" "get-environment"
+fn ffi_get_environment(retptr : Int32) -> Int32 = "wasi:cli/environment@0.2.9" "get-environment"
 
 ///|
-fn ffi_get_stdout() -> Int = "wasi:cli/stdout@0.2.9" "get-stdout"
+fn ffi_get_stdout() -> Int32 = "wasi:cli/stdout@0.2.9" "get-stdout"
 
 ///|
 fn ffi_output_stream_blocking_write_and_flush(
-  stream : Int,
-  bytes_ptr : Int,
-  bytes_len : Int,
-  retptr : Int,
-) -> Int = "wasi:io/streams@0.2.9" "[method]output-stream.blocking-write-and-flush"
+  stream : Int32,
+  bytes_ptr : Int32,
+  bytes_len : Int32,
+  retptr : Int32,
+) -> Int32 = "wasi:io/streams@0.2.9" "[method]output-stream.blocking-write-and-flush"
 
 ///|
-extern "wasm" fn ffi_mem_store32(ptr : Int, val : Int) -> Unit =
+extern "wasm" fn ffi_mem_store32(ptr : Int32, val : Int32) -> Unit =
   #|(func (param i32 i32) (result i32) (i32.store (local.get 0) (local.get 1)) (i32.const 0))
 
 ///|
-extern "wasm" fn ffi_memory_size_pages() -> Int =
+extern "wasm" fn ffi_memory_size_pages() -> Int32 =
   #|(func (result i32) (memory.size))
 
 ///|
-fn is_valid_memory_range(ptr : Int, len : Int, mem_bytes : Int) -> Bool {
+fn is_valid_memory_range(ptr : Int32, len : Int32, mem_bytes : Int32) -> Bool {
   if ptr < 0 || len < 0 || ptr > mem_bytes {
     false
   } else {
@@ -34,9 +34,9 @@ fn is_valid_memory_range(ptr : Int, len : Int, mem_bytes : Int) -> Bool {
 
 ///|
 fn decode_environment_as_lines_by_string_list(
-  result_ptr : Int,
-  result_len : Int,
-  mem_bytes : Int,
+  result_ptr : Int32,
+  result_len : Int32,
+  mem_bytes : Int32,
 ) -> Array[String] {
   let lines : Array[String] = []
   if result_len <= 0 || !is_valid_memory_range(result_ptr, 0, mem_bytes) {
@@ -59,9 +59,9 @@ fn decode_environment_as_lines_by_string_list(
 
 ///|
 fn decode_environment_as_lines_by_tuple_list(
-  result_ptr : Int,
-  result_len : Int,
-  mem_bytes : Int,
+  result_ptr : Int32,
+  result_len : Int32,
+  mem_bytes : Int32,
 ) -> Array[String] {
   let lines : Array[String] = []
   if result_len <= 0 || !is_valid_memory_range(result_ptr, 0, mem_bytes) {
@@ -126,7 +126,7 @@ fn read_environment_lines() -> Array[String] {
 ///|
 fn find_method_from_environment_lines(lines : Array[String]) -> String? {
   for i = 0; i < lines.length(); i = i + 1 {
-    match lines[i].chop_prefix("REQUEST_METHOD=") {
+    match lines[i].strip_prefix("REQUEST_METHOD=") {
       Some(v) => return Some(v.to_owned())
       None => ()
     }
@@ -196,7 +196,7 @@ fn write_stdout(content : String) -> Bool {
 }
 
 ///|
-fn render_wagi_response(status : Int, body : String) -> String {
+fn render_wagi_response(status : Int32, body : String) -> String {
   "Content-Type: text/plain\nStatus: " +
   status.to_string() +
   "\n\n" +

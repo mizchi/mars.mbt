@@ -17,7 +17,7 @@ fn request_method_to_method(meth : @http.RequestMethod) -> @router.Method {
 ///|
 pub type AppHandler = async (
   @http.Request,
-  &@async_io.Reader,
+  &@async_io.BinaryReader,
   @http.ServerConnection,
 ) -> Unit
 
@@ -67,7 +67,11 @@ pub fn[E : Env, C : ExecCtx] Server::to_handler_with_env(
 
 ///|
 /// Start the HTTP server
-pub async fn Server::serve(self : Server, host? : String, port? : Int) -> Unit {
+pub async fn Server::serve(
+  self : Server,
+  host? : String,
+  port? : Int32,
+) -> Unit {
   self.serve_with_env(host?, port?, EmptyEnv::new(), ExecutionContext::new())
 }
 
@@ -76,7 +80,7 @@ pub async fn Server::serve(self : Server, host? : String, port? : Int) -> Unit {
 pub async fn[E : Env, C : ExecCtx] Server::serve_with_env(
   self : Server,
   host? : String,
-  port? : Int,
+  port? : Int32,
   env : E,
   exec_ctx : C,
 ) -> Unit {

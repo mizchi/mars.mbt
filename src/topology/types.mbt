@@ -7,11 +7,12 @@ let tick_ms = 16
 // --- Inlined LWW EphemeralStore ---
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct EphemeralEntry {
-  value : Int
+  value : Int32
   timestamp : Double
   peer : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) struct EphemeralStore {
@@ -43,7 +44,7 @@ pub fn EphemeralStore::set(
   self : EphemeralStore,
   ns : String,
   key : String,
-  value : Int,
+  value : Int32,
   timestamp : Double,
   peer : String,
 ) -> Unit {
@@ -106,55 +107,57 @@ pub fn EphemeralStore::merge(
 
 ///|
 pub(all) struct PingConfig {
-  ping_ms : Int
-  count : Int
+  ping_ms : Int32
+  count : Int32
 }
 
 ///|
 pub(all) struct SimConfig {
-  num_peers : Int
-  ticks : Int
+  num_peers : Int32
+  ticks : Int32
   ping_config : Array[PingConfig]
-  write_interval : Int
+  write_interval : Int32
   namespaces : Array[String]
 }
 
 ///|
 pub(all) struct GossipConfig {
   base : SimConfig
-  fanout : Int
-  max_hops : Int
+  fanout : Int32
+  max_hops : Int32
 }
 
 ///|
 pub(all) struct FilteredStarConfig {
   base : SimConfig
-  subscriptions : Map[Int, Array[String]]
+  subscriptions : Map[Int32, Array[String]]
 }
 
 ///|
 pub(all) struct PartitionConfig {
   base : SimConfig
-  partition_at_tick : Int
-  reconnect_at_tick : Int
-  partitioned_peers : Array[Int]
+  partition_at_tick : Int32
+  reconnect_at_tick : Int32
+  partitioned_peers : Array[Int32]
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TickMetrics {
-  tick : Int
-  total_messages_sent : Int
-  inconsistent_pairs : Int
-  total_entries : Int
-} derive(Debug)
+  tick : Int32
+  total_messages_sent : Int32
+  inconsistent_pairs : Int32
+  total_entries : Int32
+}
 
 ///|
+#derive(Debug)
 pub(all) struct SimResult {
   topology_name : String
-  convergence_tick : Int
-  total_messages : Int
+  convergence_tick : Int32
+  total_messages : Int32
   per_tick : Array[TickMetrics]
-} derive(Debug)
+}
 
 ///|
 pub(all) struct SimNode {
@@ -171,16 +174,16 @@ pub fn SimNode::new(id : String) -> SimNode {
 
 ///|
 pub(all) struct Rng {
-  mut state : Int
+  mut state : Int32
 }
 
 ///|
-pub fn Rng::new(seed : Int) -> Rng {
+pub fn Rng::new(seed : Int32) -> Rng {
   { state: if seed == 0 { 1 } else { seed }, }
 }
 
 ///|
-pub fn Rng::next(self : Rng) -> Int {
+pub fn Rng::next(self : Rng) -> Int32 {
   let mut x = self.state
   x = x ^ (x << 13)
   x = x ^ (x >> 17)
@@ -194,7 +197,7 @@ pub fn Rng::next(self : Rng) -> Int {
 }
 
 ///|
-pub fn Rng::next_bound(self : Rng, bound : Int) -> Int {
+pub fn Rng::next_bound(self : Rng, bound : Int32) -> Int32 {
   self.next() % bound
 }
 
@@ -202,18 +205,18 @@ pub fn Rng::next_bound(self : Rng, bound : Int) -> Int {
 
 ///|
 struct InFlightPacket {
-  arrival_tick : Int
+  arrival_tick : Int32
   entries : Array[(String, String, EphemeralEntry)]
 }
 
 ///|
 pub(all) struct NetPipe {
-  delay_ticks : Int
+  delay_ticks : Int32
   queue : Array[InFlightPacket]
 }
 
 ///|
-pub fn NetPipe::new(ping_ms : Int) -> NetPipe {
+pub fn NetPipe::new(ping_ms : Int32) -> NetPipe {
   let delay = ping_ms / 2 / tick_ms
   let delay = if ping_ms > 0 && delay == 0 { 1 } else { delay }
   { delay_ticks: delay, queue: [], }
@@ -222,7 +225,7 @@ pub fn NetPipe::new(ping_ms : Int) -> NetPipe {
 ///|
 pub fn NetPipe::send_entries(
   self : NetPipe,
-  current_tick : Int,
+  current_tick : Int32,
   entries : Array[(String, String, EphemeralEntry)],
 ) -> Unit {
   if entries.length() > 0 {
@@ -233,7 +236,7 @@ pub fn NetPipe::send_entries(
 ///|
 pub fn NetPipe::send_snapshot(
   self : NetPipe,
-  current_tick : Int,
+  current_tick : Int32,
   src : EphemeralStore,
   namespaces : Array[String],
 ) -> Unit {
@@ -250,9 +253,9 @@ pub fn NetPipe::send_snapshot(
 ///|
 pub fn NetPipe::receive(
   self : NetPipe,
-  current_tick : Int,
+  current_tick : Int32,
   dst : EphemeralStore,
-) -> Int {
+) -> Int32 {
   let mut merged = 0
   let remaining : Array[InFlightPacket] = []
   for pkt in self.queue {
@@ -273,3 +276,15 @@ pub fn NetPipe::receive(
   }
   merged
 }
+
+///|
+pub extend EphemeralEntry with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend EphemeralEntry with Eq::{not_equal, equal}
+
+///|
+pub extend TickMetrics with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend SimResult with @moonbitlang/core/debug.Debug::{to_repr}

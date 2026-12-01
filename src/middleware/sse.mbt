@@ -12,7 +12,7 @@ pub(all) struct SseEvent {
   /// Event ID (optional)
   id : String
   /// Retry interval in milliseconds (optional)
-  retry : Int
+  retry : Int32
 }
 
 ///|
@@ -33,7 +33,7 @@ pub fn SseEvent::full(
   event : String,
   data : String,
   id : String,
-  retry : Int,
+  retry : Int32,
 ) -> SseEvent {
   { event, data, id, retry, }
 }

@@ -6,6 +6,6 @@ preferred_target = "native"
 
 import {
   "mizchi/mars@0.3.12",
-  "moonbitlang/async@0.21.3",
-  "mizchi/x@0.6.1",
+  "moonbitlang/async@0.22.11",
+  "mizchi/x@0.7.1",
 }

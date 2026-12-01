@@ -7,7 +7,7 @@
 pub(all) struct SecureHeadersOptions {
   /// Strict-Transport-Security
   hsts : Bool
-  hsts_max_age : Int
+  hsts_max_age : Int32
   hsts_include_subdomains : Bool
   /// X-Content-Type-Options
   no_sniff : Bool
@@ -74,7 +74,7 @@ pub fn SecureHeadersOptions::strict() -> SecureHeadersOptions {
 ///|
 /// Secure headers middleware
 pub fn secure_headers(
-  options? : SecureHeadersOptions = SecureHeadersOptions::default(),
+  options~ : SecureHeadersOptions = SecureHeadersOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) {
     // HSTS

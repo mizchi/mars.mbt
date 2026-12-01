@@ -4,6 +4,7 @@
 
 ///|
 /// Trailing slash mode
+#derive(Debug, Eq)
 pub(all) enum TrailingSlashMode {
   /// Add trailing slash if missing
   Add
@@ -11,7 +12,7 @@ pub(all) enum TrailingSlashMode {
   Remove
   /// Keep as-is (no normalization)
   Keep
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for TrailingSlashMode with fn output(self, logger) {
@@ -136,7 +137,7 @@ fn ends_with_star(s : String) -> Bool {
 ///|
 /// Trailing slash middleware
 pub fn trailing_slash(
-  options? : TrailingSlashOptions = TrailingSlashOptions::default(),
+  options~ : TrailingSlashOptions = TrailingSlashOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) raise Error {
     let path = ctx.path()
@@ -198,3 +199,12 @@ pub fn remove_trailing_slash() -> @mars.Handler {
 pub fn add_trailing_slash() -> @mars.Handler {
   trailing_slash(options=TrailingSlashOptions::add())
 }
+
+///|
+pub extend TrailingSlashMode with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend TrailingSlashMode with Eq::{not_equal, equal}
+
+///|
+pub extend TrailingSlashMode with Show::{to_string, output}

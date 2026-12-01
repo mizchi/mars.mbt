@@ -7,7 +7,7 @@ pub(all) struct JwtOptions {
   audience : String?
   claims_key : String
   error_message : String
-  error_status : Int
+  error_status : Int32
 }
 
 ///|
@@ -97,7 +97,7 @@ pub fn[T : @json.FromJson] jwt_claims_decode_string(
 /// Parse claims JSON stored in context
 pub fn jwt_claims_json(
   ctx : @mars.Context,
-  key? : String = "jwt_claims",
+  key~ : String = "jwt_claims",
 ) -> Result[Json, JwtClaimsError] {
   claims_json_from_ctx(ctx, key)
 }
@@ -106,7 +106,7 @@ pub fn jwt_claims_json(
 /// Parse claims as map stored in context
 pub fn jwt_claims_map(
   ctx : @mars.Context,
-  key? : String = "jwt_claims",
+  key~ : String = "jwt_claims",
 ) -> Result[Map[String, Json], JwtClaimsError] {
   match claims_json_from_ctx(ctx, key) {
     Ok(json) => claims_object_from_json(json)
@@ -118,7 +118,7 @@ pub fn jwt_claims_map(
 /// Decode claims into a typed value
 pub fn[T : @json.FromJson] jwt_claims_decode(
   ctx : @mars.Context,
-  key? : String = "jwt_claims",
+  key~ : String = "jwt_claims",
 ) -> Result[T, JwtClaimsError] {
   guard ctx.get(key) is Some(value) else {
     return Err(JwtClaimsError::MissingClaims)
@@ -154,7 +154,7 @@ async fn respond_unauthorized(
 pub fn[T] jwt_bearer_with_key(
   _key : T,
   _now : () -> Int64,
-  options? : JwtOptions = JwtOptions::default(),
+  options~ : JwtOptions = JwtOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) raise Error {
     guard ctx.header("Authorization") is Some(auth) else {
@@ -177,7 +177,7 @@ pub fn jwt_bearer_with_jwks(
   _fetch : async (String) -> String,
   _now : () -> Int64,
   _ttl_sec : Int64,
-  options? : JwtOptions = JwtOptions::default(),
+  options~ : JwtOptions = JwtOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) raise Error {
     guard ctx.header("Authorization") is Some(auth) else {
@@ -191,3 +191,6 @@ pub fn jwt_bearer_with_jwks(
     respond_unauthorized(ctx, options)
   }
 }
+
+///|
+pub extend JwtClaimsError with Show::{to_string, output}

@@ -4,7 +4,7 @@ package "mizchi/mars/adapters"
 import {
   "mizchi/mars",
   "mizchi/x/http",
-  "moonbitlang/async/io",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/debug",
 }
 
@@ -15,17 +15,17 @@ pub fn cloudflare_runtime() -> RuntimeTarget
 
 pub fn spin_wagi_adapter(@mars.Server, config? : SpinWagiConfig) -> SpinWagiAdapter
 
-pub fn spin_wagi_handler(@mars.Server) -> async (@http.Request, &@io.Reader, @http.ServerConnection) -> Unit
+pub fn spin_wagi_handler(@mars.Server) -> async (@http.Request, &@io.BinaryReader, @http.ServerConnection) -> Unit
 
-pub fn[E : @mars.Env, C : @mars.ExecCtx] spin_wagi_handler_with_env(@mars.Server, E, C) -> async (@http.Request, &@io.Reader, @http.ServerConnection) -> Unit
+pub fn[E : @mars.Env, C : @mars.ExecCtx] spin_wagi_handler_with_env(@mars.Server, E, C) -> async (@http.Request, &@io.BinaryReader, @http.ServerConnection) -> Unit
 
 pub fn spin_wagi_runtime() -> RuntimeTarget
 
 pub fn wasm_component_adapter(@mars.Server, config? : WasmComponentConfig) -> WasmComponentAdapter
 
-pub fn wasm_component_handler(@mars.Server) -> async (@http.Request, &@io.Reader, @http.ServerConnection) -> Unit
+pub fn wasm_component_handler(@mars.Server) -> async (@http.Request, &@io.BinaryReader, @http.ServerConnection) -> Unit
 
-pub fn[E : @mars.Env, C : @mars.ExecCtx] wasm_component_handler_with_env(@mars.Server, E, C) -> async (@http.Request, &@io.Reader, @http.ServerConnection) -> Unit
+pub fn[E : @mars.Env, C : @mars.ExecCtx] wasm_component_handler_with_env(@mars.Server, E, C) -> async (@http.Request, &@io.BinaryReader, @http.ServerConnection) -> Unit
 
 pub fn wasm_component_runtime() -> RuntimeTarget
 
@@ -49,27 +49,34 @@ pub fn CloudflareEnv::with_kv(Self, String, KVNamespace) -> Self
 pub fn CloudflareEnv::with_r2(Self, String, R2Bucket) -> Self
 pub fn CloudflareEnv::with_var(Self, String, String) -> Self
 
+#derive(@debug.Debug)
 pub(all) struct D1Database {
   name : String
-} derive(@debug.Debug)
+}
 pub fn D1Database::new(String) -> Self
+pub fn D1Database::to_repr(Self) -> @debug.Repr
 
 pub struct FetchHandler(async (@mars.Context) -> Unit)
 
+#derive(@debug.Debug)
 pub(all) struct KVNamespace {
   name : String
   // private fields
-} derive(@debug.Debug)
+}
 pub fn KVNamespace::delete(Self, String) -> Unit
 pub fn KVNamespace::get(Self, String) -> String?
 pub fn KVNamespace::new(String) -> Self
 pub fn KVNamespace::put(Self, String, String) -> Unit
+pub fn KVNamespace::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct R2Bucket {
   name : String
-} derive(@debug.Debug)
+}
 pub fn R2Bucket::new(String) -> Self
+pub fn R2Bucket::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeTarget {
   Node
   Deno
@@ -77,10 +84,15 @@ pub(all) enum RuntimeTarget {
   Cloudflare
   SpinWagi
   WasmComponent
-} derive(Eq, @debug.Debug)
+}
+pub fn RuntimeTarget::equal(Self, Self) -> Bool
 pub fn RuntimeTarget::id(Self) -> String
 pub fn RuntimeTarget::is_js_runtime(Self) -> Bool
 pub fn RuntimeTarget::is_wasm_runtime(Self) -> Bool
+pub fn RuntimeTarget::not_equal(Self, Self) -> Bool
+pub fn RuntimeTarget::output(Self, &Logger) -> Unit
+pub fn RuntimeTarget::to_repr(Self) -> @debug.Repr
+pub fn RuntimeTarget::to_string(Self) -> String
 pub impl Show for RuntimeTarget
 
 pub(all) struct SpinWagiAdapter {

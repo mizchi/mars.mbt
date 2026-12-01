@@ -116,7 +116,7 @@ test "mesh: message count > star" {
 
 ///|
 test "filtered_star: peers see only subscribed ns" {
-  let subs : Map[Int, Array[String]] = Map::from_array([])
+  let subs : Map[Int32, Array[String]] = Map::from_array([])
   subs[0] = ["pos"]
   subs[1] = ["hp"]
   subs[2] = ["pos", "hp"]
@@ -144,7 +144,7 @@ test "filtered_star: peers see only subscribed ns" {
 
 ///|
 test "filtered_star: filtered convergence" {
-  let subs : Map[Int, Array[String]] = Map::from_array([])
+  let subs : Map[Int32, Array[String]] = Map::from_array([])
   subs[0] = ["alpha"]
   subs[1] = ["beta"]
   subs[2] = ["alpha", "beta"]

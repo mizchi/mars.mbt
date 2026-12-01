@@ -1,6 +1,6 @@
 ///|
 test "terminal wildcard still matches when the same node has children" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let fallback = router.add(@router.Get, "/files/*")
   let nested = router.add(@router.Get, "/files/*/meta")
   for path in ["/files/a/b", "/files/a/meta"] {
@@ -17,7 +17,7 @@ test "terminal wildcard still matches when the same node has children" {
 
 ///|
 test "regex parameter followed by wildcard matches empty suffix" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let id = router.add(@router.Get, "/users/:id{[0-9]+}/*")
   let result = router.match_(@router.Get, "/users/123")
   assert_eq(result.handlers.length(), 1)
@@ -27,20 +27,20 @@ test "regex parameter followed by wildcard matches empty suffix" {
 
 ///|
 test "literal pattern tokens in a request do not visit dynamic children twice" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   let id = router.add(@router.Get, "/users/:id")
   let result = router.match_(@router.Get, "/users/:id")
   assert_eq(result.handlers.length(), 1)
   assert_eq(result.handlers[0].0, id)
   assert_eq(result.handlers[0].1.get("id"), Some(":id"))
-  let wildcard = TrieRouter::new()
+  let wildcard = @trie.TrieRouter::new()
   ignore(wildcard.add(@router.Get, "/files/*"))
   assert_eq(wildcard.match_(@router.Get, "/files/*").handlers.length(), 1)
 }
 
 ///|
 test "parameters are isolated across branches handlers and requests" {
-  let router = TrieRouter::new()
+  let router = @trie.TrieRouter::new()
   ignore(router.add(@router.Get, "/:id/:id"))
   ignore(router.add(@router.Get, "/:id/:other"))
   ignore(router.add(@router.All, "/:id/:other"))

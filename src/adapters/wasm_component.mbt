@@ -24,7 +24,7 @@ pub(all) struct WasmComponentAdapter {
 ///|
 pub fn wasm_component_adapter(
   app : @mars.Server,
-  config? : WasmComponentConfig = WasmComponentConfig::default(),
+  config~ : WasmComponentConfig = WasmComponentConfig::default(),
 ) -> WasmComponentAdapter {
   { app, config, }
 }

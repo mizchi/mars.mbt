@@ -4,12 +4,13 @@
 
 ///|
 /// Log level
+#derive(Debug, Eq)
 pub(all) enum LogLevel {
   Debug
   Info
   Warn
   Error
-} derive(Debug, Eq)
+}
 
 ///|
 /// Logger options
@@ -30,7 +31,7 @@ pub fn LoggerOptions::default() -> LoggerOptions {
 
 ///|
 /// Get current timestamp as string (simplified - uses counter)
-let log_counter : Ref[Int] = Ref::new(0)
+let log_counter : Ref[Int32] = Ref::new(0)
 
 ///|
 fn get_timestamp() -> String {
@@ -43,8 +44,8 @@ fn get_timestamp() -> String {
 fn format_log_entry(
   meth : String,
   path : String,
-  status : Int,
-  duration_ms : Int,
+  status : Int32,
+  duration_ms : Int32,
   options : LoggerOptions,
   ctx : @mars.Context,
 ) -> String {
@@ -101,10 +102,10 @@ fn format_map(m : Map[String, String]) -> String {
 
 ///|
 /// Simple timer using counter (for timing measurement)
-let timer_start : Ref[Int] = Ref::new(0)
+let timer_start : Ref[Int32] = Ref::new(0)
 
 ///|
-fn timer_now() -> Int {
+fn timer_now() -> Int32 {
   timer_start.val = timer_start.val + 1
   timer_start.val
 }
@@ -112,7 +113,7 @@ fn timer_now() -> Int {
 ///|
 /// Logger middleware
 pub fn logger(
-  _options? : LoggerOptions = LoggerOptions::default(),
+  _options~ : LoggerOptions = LoggerOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) {
     let start = timer_now()
@@ -131,8 +132,8 @@ pub fn logger(
 /// Log after response (call manually or use with after-middleware pattern)
 pub fn log_response(
   ctx : @mars.Context,
-  status : Int,
-  options? : LoggerOptions = LoggerOptions::default(),
+  status : Int32,
+  options~ : LoggerOptions = LoggerOptions::default(),
 ) -> Unit {
   let start = match ctx.get("_log_start") {
     Some(s) => parse_int_simple(s)
@@ -147,7 +148,7 @@ pub fn log_response(
 
 ///|
 /// Parse int simply
-fn parse_int_simple(s : String) -> Int {
+fn parse_int_simple(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {
@@ -166,3 +167,9 @@ pub fn logger_simple() -> @mars.Handler {
     println("--> \{meth} \{path}")
   }
 }
+
+///|
+pub extend LogLevel with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend LogLevel with Eq::{not_equal, equal}

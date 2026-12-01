@@ -11,10 +11,16 @@ pub fn route(String, String) -> RouteResponse
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct RouteResponse {
-  status : Int
+  status : Int32
   body : String
-} derive(Eq, @debug.Debug)
+}
+pub fn RouteResponse::equal(Self, Self) -> Bool
+pub fn RouteResponse::not_equal(Self, Self) -> Bool
+pub fn RouteResponse::output(Self, &Logger) -> Unit
+pub fn RouteResponse::to_repr(Self) -> @debug.Repr
+pub fn RouteResponse::to_string(Self) -> String
 pub impl Show for RouteResponse
 
 // Type aliases

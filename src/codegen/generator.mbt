@@ -2,7 +2,7 @@
 /// Generate a type-safe API client from route specifications
 pub fn generate_client(
   routes : Array[RouteSpec],
-  options? : ClientOptions = ClientOptions::default(),
+  options~ : ClientOptions = ClientOptions::default(),
 ) -> String {
   let buf = StringBuilder::new()
 

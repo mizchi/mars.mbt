@@ -19,7 +19,7 @@ pub(all) enum RedirectStatus {
 
 ///|
 /// Get status code for redirect type
-pub fn RedirectStatus::to_code(self : RedirectStatus) -> Int {
+pub fn RedirectStatus::to_code(self : RedirectStatus) -> Int32 {
   match self {
     MovedPermanently => 301
     Found => 302
@@ -128,7 +128,7 @@ pub fn redirect_rules(options : RedirectOptions) -> @mars.Handler {
 pub async fn redirect(
   ctx : @mars.Context,
   url : String,
-  status? : RedirectStatus = Found,
+  status~ : RedirectStatus = Found,
 ) -> Unit {
   ctx.set_header("Location", url)
   ctx.text("", status=status.to_code())

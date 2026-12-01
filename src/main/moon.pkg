@@ -1,6 +1,5 @@
 import {
   "mizchi/mars",
-  "moonbitlang/async",
 }
 
 pkgtype(kind: "executable")

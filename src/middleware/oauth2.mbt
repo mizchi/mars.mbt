@@ -18,17 +18,18 @@ pub(all) struct OAuth2Config {
 pub(all) struct OAuth2Token {
   access_token : String
   token_type : String
-  expires_in : Int
+  expires_in : Int32
   refresh_token : String
   scope : String
 }
 
 ///|
 /// OAuth2 error
+#derive(Debug, Eq)
 pub(all) enum OAuth2Error {
   InvalidResponse(String)
   MissingField(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// URL encode a string for OAuth2
@@ -55,7 +56,7 @@ fn url_encode_oauth2(s : String) -> String {
 
 ///|
 /// Get hex character
-fn hex_char(n : Int) -> Char {
+fn hex_char(n : Int32) -> Char {
   if n < 10 {
     ('0'.to_int() + n).unsafe_to_char()
   } else {
@@ -193,7 +194,7 @@ pub fn oauth2_github(
   client_id : String,
   client_secret : String,
   redirect_uri : String,
-  scopes? : Array[String] = ["read:user", "user:email"],
+  scopes~ : Array[String] = ["read:user", "user:email"],
 ) -> OAuth2Config {
   {
     client_id,
@@ -211,7 +212,7 @@ pub fn oauth2_google(
   client_id : String,
   client_secret : String,
   redirect_uri : String,
-  scopes? : Array[String] = ["openid", "profile", "email"],
+  scopes~ : Array[String] = ["openid", "profile", "email"],
 ) -> OAuth2Config {
   {
     client_id,
@@ -241,3 +242,9 @@ pub fn oauth2_bearer(validate : (String) -> Bool) -> @mars.Handler {
     }
   }
 }
+
+///|
+pub extend OAuth2Error with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend OAuth2Error with Eq::{not_equal, equal}

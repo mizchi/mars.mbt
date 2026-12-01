@@ -2,7 +2,7 @@
 /// TrieRouter - A trie-based HTTP router
 pub(all) struct TrieRouter {
   root : Node
-  mut order : Int
+  mut order : Int32
 }
 
 ///|

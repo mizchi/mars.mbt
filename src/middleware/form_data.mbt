@@ -229,7 +229,7 @@ fn extract_content_type(headers : String) -> String {
 
 ///|
 /// Find substring position
-fn find_substring(s : String, sub : String) -> Int {
+fn find_substring(s : String, sub : String) -> Int32 {
   let s_chars : Array[Char] = []
   let sub_chars : Array[Char] = []
   for c in s {
@@ -258,7 +258,7 @@ fn find_substring(s : String, sub : String) -> Int {
 
 ///|
 /// Find character from position
-fn find_char_from(s : String, c : Char, from : Int) -> Int {
+fn find_char_from(s : String, c : Char, from : Int32) -> Int32 {
   let mut i = 0
   for ch in s {
     if i >= from && ch == c {
@@ -271,7 +271,7 @@ fn find_char_from(s : String, c : Char, from : Int) -> Int {
 
 ///|
 /// Find newline from position
-fn find_newline_from(s : String, from : Int) -> Int {
+fn find_newline_from(s : String, from : Int32) -> Int32 {
   let mut i = 0
   for ch in s {
     if i >= from && (ch == '\n' || ch == '\r') {
@@ -284,7 +284,7 @@ fn find_newline_from(s : String, from : Int) -> Int {
 
 ///|
 /// Find double newline position
-fn find_double_newline(s : String) -> Int {
+fn find_double_newline(s : String) -> Int32 {
   let chars : Array[Char] = []
   for c in s {
     chars.push(c)
@@ -306,7 +306,7 @@ fn find_double_newline(s : String) -> Int {
 
 ///|
 /// Skip newlines and return new position
-fn skip_newlines(s : String, from : Int) -> Int {
+fn skip_newlines(s : String, from : Int32) -> Int32 {
   let chars : Array[Char] = []
   for c in s {
     chars.push(c)
@@ -382,13 +382,13 @@ fn split_form_string(s : String, sep : Char) -> Array[String] {
 
 ///|
 /// Find char in string for form parsing (uses shared util)
-fn find_form_char(s : String, c : Char) -> Int {
+fn find_form_char(s : String, c : Char) -> Int32 {
   @mars.find_char(s, c)
 }
 
 ///|
 /// Extract substring for form parsing (uses shared util)
-fn extract_form_substring(s : String, start : Int, end : Int) -> String {
+fn extract_form_substring(s : String, start : Int32, end : Int32) -> String {
   @mars.substring(s, start, end)
 }
 
