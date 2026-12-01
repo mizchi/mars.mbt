@@ -17,7 +17,7 @@ fn request_method_to_method(meth : @http.RequestMethod) -> @router.Method {
 ///|
 pub type AppHandler = async (
   @http.Request,
-  &@async_io.Reader,
+  &@async_io.BinaryReader,
   @http.ServerConnection,
 ) -> Unit
 
@@ -36,8 +36,9 @@ pub fn[E : Env, C : ExecCtx] Server::to_handler_with_env(
 ) -> AppHandler {
   async fn(request, body, conn) {
     let meth = request_method_to_method(request.meth)
+    let routing_path = strip_query_string(request.path)
     match
-      self.match_and_dispatch(meth, request.path, fn(params) {
+      self.match_and_dispatch(meth, routing_path, fn(params) {
         Context::with_env(request, params, conn, body, env, exec_ctx)
       }) {
       RequestDispatchResult::NotFound => {
@@ -65,20 +66,25 @@ pub fn[E : Env, C : ExecCtx] Server::to_handler_with_env(
 }
 
 ///|
-/// Start the HTTP server (native only)
-pub async fn Server::serve(self : Server, addr : @socket.Addr) -> Unit {
-  self.serve_with_env(addr, EmptyEnv::new(), ExecutionContext::new())
+/// Start the HTTP server
+pub async fn Server::serve(
+  self : Server,
+  host? : String,
+  port? : Int32,
+) -> Unit {
+  self.serve_with_env(host?, port?, EmptyEnv::new(), ExecutionContext::new())
 }
 
 ///|
-/// Start the HTTP server with environment and execution context (native only)
+/// Start the HTTP server with environment and execution context
 pub async fn[E : Env, C : ExecCtx] Server::serve_with_env(
   self : Server,
-  addr : @socket.Addr,
+  host? : String,
+  port? : Int32,
   env : E,
   exec_ctx : C,
 ) -> Unit {
-  let server = @http.Server::new(addr)
+  let server = @http.Server::new(host?, port?)
   let handler = self.to_handler_with_env(env, exec_ctx)
   server.run_forever(handler)
 }

@@ -10,7 +10,7 @@ pub(all) struct SessionOptions {
   /// Cookie name (default: "session")
   cookie_name : String
   /// Max age in seconds (default: 86400 = 1 day)
-  max_age : Int
+  max_age : Int32
   /// Use Secure flag (HTTPS only) - should be true in production
   secure : Bool
 }
@@ -18,13 +18,13 @@ pub(all) struct SessionOptions {
 ///|
 /// Default session options (development mode - no Secure flag)
 pub fn SessionOptions::default(secret : String) -> SessionOptions {
-  { secret, cookie_name: "session", max_age: 86400, secure: false }
+  { secret, cookie_name: "session", max_age: 86400, secure: false, }
 }
 
 ///|
 /// Production session options (with Secure flag for HTTPS)
 pub fn SessionOptions::production(secret : String) -> SessionOptions {
-  { secret, cookie_name: "session", max_age: 86400, secure: true }
+  { secret, cookie_name: "session", max_age: 86400, secure: true, }
 }
 
 ///|
@@ -64,7 +64,7 @@ pub fn SessionData::set(
   let data = match store.get(self.id) {
     Some(d) => d
     None => {
-      let d : Map[String, String] = {}
+      let d : Map[String, String] = Map::new()
       store.set(self.id, d)
       d
     }
@@ -115,7 +115,7 @@ fn verify_session(cookie_value : String, secret : String) -> String? {
 
 ///|
 /// Find dot in string
-fn find_dot(s : String) -> Int {
+fn find_dot(s : String) -> Int32 {
   for i, c in s {
     if c == '.' {
       return i
@@ -144,7 +144,7 @@ fn constant_time_compare_session(a : String, b : String) -> Bool {
 
 ///|
 /// Session counter for uniqueness
-let session_counter : Ref[Int] = Ref::new(0)
+let session_counter : Ref[Int32] = Ref::new(0)
 
 ///|
 /// ChaCha8 CSPRNG for session ID generation
@@ -238,7 +238,7 @@ fn split_by_char_session(s : String, sep : Char) -> Array[String] {
 
 ///|
 /// Find equals sign
-fn find_eq(s : String) -> Int {
+fn find_eq(s : String) -> Int32 {
   for i, c in s {
     if c == '=' {
       return i
@@ -293,7 +293,7 @@ pub fn get_session(
   }
   // Store session ID in context data for later use
   ctx.set("session_id", session_id)
-  SessionData::{ id: session_id }
+  SessionData::{ id: session_id, }
 }
 
 ///|

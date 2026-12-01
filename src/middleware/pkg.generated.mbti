@@ -3,6 +3,7 @@ package "mizchi/mars/middleware"
 
 import {
   "mizchi/mars",
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
 
@@ -21,17 +22,17 @@ pub fn assert_body_contains(MockResponse, String) -> Bool
 
 pub fn assert_header(MockResponse, String, String) -> Bool
 
-pub fn assert_status(MockResponse, Int) -> Bool
+pub fn assert_status(MockResponse, Int32) -> Bool
 
 pub fn basic_auth(BasicAuthOptions) -> @mars.Handler
 
 pub fn body_limit(options? : BodyLimitOptions) -> @mars.Handler
 
-pub fn body_limit_bytes(Int) -> @mars.Handler
+pub fn body_limit_bytes(Int32) -> @mars.Handler
 
-pub fn body_limit_kb(Int) -> @mars.Handler
+pub fn body_limit_kb(Int32) -> @mars.Handler
 
-pub fn body_limit_mb(Int) -> @mars.Handler
+pub fn body_limit_mb(Int32) -> @mars.Handler
 
 pub fn build_cache_control(CacheOptions) -> String
 
@@ -49,7 +50,7 @@ pub fn cache_control(CacheOptions) -> @mars.Handler
 
 pub fn char_to_lower(Char) -> Char
 
-pub fn check_content_length(String, Int) -> Bool
+pub fn check_content_length(String, Int32) -> Bool
 
 pub fn check_timeout(@mars.Context) -> Bool
 
@@ -67,7 +68,7 @@ pub fn encoding_to_header(CompressionEncoding) -> String
 
 pub fn etag_matches(String, String) -> Bool
 
-pub fn format_size(Int) -> String
+pub fn format_size(Int32) -> String
 
 pub fn generate_api_key(prefix? : String) -> String
 
@@ -91,7 +92,7 @@ pub fn ip_filter(IpFilterOptions) -> @mars.Handler
 
 pub fn ip_whitelist(Array[String], ip_header? : String, trusted_proxies? : TrustedProxyConfig) -> @mars.Handler
 
-pub fn is_within_limit(String, Int) -> Bool
+pub fn is_within_limit(String, Int32) -> Bool
 
 pub async fn jwks_fetch_native(String) -> String
 
@@ -103,11 +104,11 @@ pub fn[T : @json.FromJson] jwt_claims_decode(@mars.Context, key? : String) -> Re
 
 pub fn[T : @json.FromJson] jwt_claims_decode_string(String) -> Result[T, JwtClaimsError]
 
-pub fn jwt_claims_json(@mars.Context, key? : String) -> Result[Json, JwtClaimsError]
+pub fn jwt_claims_json(@mars.Context, key? : String) -> Result[@json.Json, JwtClaimsError]
 
-pub fn jwt_claims_map(@mars.Context, key? : String) -> Result[Map[String, Json], JwtClaimsError]
+pub fn jwt_claims_map(@mars.Context, key? : String) -> Result[Map[String, @json.Json], JwtClaimsError]
 
-pub fn log_response(@mars.Context, Int, options? : LoggerOptions) -> Unit
+pub fn log_response(@mars.Context, Int32, options? : LoggerOptions) -> Unit
 
 pub fn logger(_options? : LoggerOptions) -> @mars.Handler
 
@@ -157,7 +158,7 @@ pub fn rate_limit_by_ip_secure(TrustedProxyConfig, options? : RateLimitOptions) 
 
 pub fn rate_limit_clear() -> Unit
 
-pub fn rate_limit_info(String) -> (Int, Int, Bool)
+pub fn rate_limit_info(String) -> (Int32, Int32, Bool)
 
 pub fn rate_limit_tick() -> Unit
 
@@ -175,9 +176,9 @@ pub fn request_id(options? : RequestIdOptions) -> @mars.Handler
 
 pub fn request_id_reset() -> Unit
 
-pub fn safe_substring(String, Int, Int) -> String
+pub fn safe_substring(String, Int32, Int32) -> String
 
-pub fn safe_substring_from(String, Int) -> String
+pub fn safe_substring_from(String, Int32) -> String
 
 pub fn safe_trim(String) -> String
 
@@ -209,23 +210,23 @@ pub fn should_compress_type(String) -> Bool
 
 pub fn simple_compress(String) -> String
 
-pub fn size_100kb() -> Int
+pub fn size_100kb() -> Int32
 
-pub fn size_100mb() -> Int
+pub fn size_100mb() -> Int32
 
-pub fn size_10kb() -> Int
+pub fn size_10kb() -> Int32
 
-pub fn size_10mb() -> Int
+pub fn size_10mb() -> Int32
 
-pub fn size_1kb() -> Int
+pub fn size_1kb() -> Int32
 
-pub fn size_1mb() -> Int
+pub fn size_1mb() -> Int32
 
 pub fn string_to_lower(String) -> String
 
 pub fn timeout(options? : TimeoutOptions) -> @mars.Handler
 
-pub fn timeout_timer_advance(Int) -> Unit
+pub fn timeout_timer_advance(Int32) -> Unit
 
 pub fn timeout_timer_reset() -> Unit
 
@@ -254,16 +255,21 @@ pub(all) struct ApiKeyOptions {
   location : ApiKeyLocation
   validate : (String) -> ApiKeyResult
   error_message : String
-  error_status : Int
+  error_status : Int32
 }
 pub fn ApiKeyOptions::custom((String) -> ApiKeyResult, location? : ApiKeyLocation) -> Self
 pub fn ApiKeyOptions::simple(Array[String], location? : ApiKeyLocation) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ApiKeyResult {
   Valid(String)
   Invalid
 }
-pub impl Eq for ApiKeyResult
+pub fn ApiKeyResult::equal(Self, Self) -> Bool
+pub fn ApiKeyResult::not_equal(Self, Self) -> Bool
+pub fn ApiKeyResult::output(Self, &Logger) -> Unit
+pub fn ApiKeyResult::to_repr(Self) -> @debug.Repr
+pub fn ApiKeyResult::to_string(Self) -> String
 pub impl Show for ApiKeyResult
 
 pub(all) struct BasicAuthOptions {
@@ -274,18 +280,18 @@ pub fn BasicAuthOptions::custom((String, String) -> Bool, realm? : String) -> Se
 pub fn BasicAuthOptions::simple(String, String, realm? : String) -> Self
 
 pub(all) struct BodyLimitOptions {
-  max_size : Int
+  max_size : Int32
   message : String
-  status : Int
+  status : Int32
 }
-pub fn BodyLimitOptions::bytes(Int) -> Self
+pub fn BodyLimitOptions::bytes(Int32) -> Self
 pub fn BodyLimitOptions::default() -> Self
-pub fn BodyLimitOptions::kb(Int) -> Self
-pub fn BodyLimitOptions::mb(Int) -> Self
+pub fn BodyLimitOptions::kb(Int32) -> Self
+pub fn BodyLimitOptions::mb(Int32) -> Self
 
 pub(all) struct CacheOptions {
-  max_age : Int
-  s_maxage : Int
+  max_age : Int32
+  s_maxage : Int32
   public_ : Bool
   private_ : Bool
   no_cache : Bool
@@ -293,27 +299,32 @@ pub(all) struct CacheOptions {
   must_revalidate : Bool
   immutable : Bool
 }
-pub fn CacheOptions::cdn(Int, Int) -> Self
-pub fn CacheOptions::immutable(Int) -> Self
+pub fn CacheOptions::cdn(Int32, Int32) -> Self
+pub fn CacheOptions::immutable(Int32) -> Self
 pub fn CacheOptions::no_cache() -> Self
-pub fn CacheOptions::private_(Int) -> Self
-pub fn CacheOptions::public_(Int) -> Self
-pub fn CacheOptions::stale_while_revalidate(Int, Int) -> Self
+pub fn CacheOptions::private_(Int32) -> Self
+pub fn CacheOptions::public_(Int32) -> Self
+pub fn CacheOptions::stale_while_revalidate(Int32, Int32) -> Self
 
 pub(all) struct CompressOptions {
-  threshold : Int
+  threshold : Int32
   encodings : Array[CompressionEncoding]
 }
 pub fn CompressOptions::default() -> Self
 pub fn CompressOptions::gzip_only() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CompressionEncoding {
   Gzip
   Deflate
   Br
   Identity
 }
-pub impl Eq for CompressionEncoding
+pub fn CompressionEncoding::equal(Self, Self) -> Bool
+pub fn CompressionEncoding::not_equal(Self, Self) -> Bool
+pub fn CompressionEncoding::output(Self, &Logger) -> Unit
+pub fn CompressionEncoding::to_repr(Self) -> @debug.Repr
+pub fn CompressionEncoding::to_string(Self) -> String
 pub impl Show for CompressionEncoding
 
 pub(all) struct CorsOptions {
@@ -322,7 +333,7 @@ pub(all) struct CorsOptions {
   allowed_headers : Array[String]
   exposed_headers : Array[String]
   credentials : Bool
-  max_age : Int
+  max_age : Int32
 }
 pub fn CorsOptions::allow_origin(String) -> Self
 pub fn CorsOptions::default() -> Self
@@ -366,7 +377,7 @@ pub(all) enum FormValue {
 }
 
 pub(all) struct HttpError {
-  status : Int
+  status : Int32
   message : String
   details : String
 }
@@ -375,12 +386,12 @@ pub fn HttpError::conflict(message? : String) -> Self
 pub fn HttpError::forbidden(message? : String) -> Self
 pub fn HttpError::internal(message? : String) -> Self
 pub fn HttpError::method_not_allowed(message? : String) -> Self
-pub fn HttpError::new(Int, String) -> Self
+pub fn HttpError::new(Int32, String) -> Self
 pub fn HttpError::not_found(message? : String) -> Self
 pub fn HttpError::service_unavailable(message? : String) -> Self
 pub fn HttpError::unauthorized(message? : String) -> Self
 pub fn HttpError::unprocessable(message? : String) -> Self
-pub fn HttpError::with_details(Int, String, String) -> Self
+pub fn HttpError::with_details(Int32, String, String) -> Self
 
 pub(all) struct IpFilterOptions {
   ips : Array[String]
@@ -395,6 +406,8 @@ pub(all) enum JwtClaimsError {
   NotObject
   Decode(@json.JsonDecodeError)
 }
+pub fn JwtClaimsError::output(Self, &Logger) -> Unit
+pub fn JwtClaimsError::to_string(Self) -> String
 pub impl Show for JwtClaimsError
 
 pub(all) struct JwtOptions {
@@ -404,18 +417,20 @@ pub(all) struct JwtOptions {
   audience : String?
   claims_key : String
   error_message : String
-  error_status : Int
+  error_status : Int32
 }
 pub fn JwtOptions::default() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LogLevel {
   Debug
   Info
   Warn
   Error
 }
-pub impl Eq for LogLevel
-pub impl Show for LogLevel
+pub fn LogLevel::equal(Self, Self) -> Bool
+pub fn LogLevel::not_equal(Self, Self) -> Bool
+pub fn LogLevel::to_repr(Self) -> @debug.Repr
 
 pub(all) struct LoggerOptions {
   level : LogLevel
@@ -436,7 +451,7 @@ pub fn MockContext::get(Self, String) -> String?
 pub fn MockContext::get_response(Self) -> MockResponse
 pub fn MockContext::header(Self, String) -> String?
 pub fn MockContext::is_response_sent(Self) -> Bool
-pub fn MockContext::json_response(Self, Json, status? : Int) -> Unit
+pub fn MockContext::json_response(Self, @json.Json, status? : Int32) -> Unit
 pub fn MockContext::meth(Self) -> String
 pub fn MockContext::param(Self, String) -> String?
 pub fn MockContext::path(Self) -> String
@@ -444,8 +459,8 @@ pub fn MockContext::query(Self, String) -> String?
 pub fn MockContext::set(Self, String, String) -> Unit
 pub fn MockContext::set_header(Self, String, String) -> Unit
 pub fn MockContext::set_param(Self, String, String) -> Self
-pub fn MockContext::set_status(Self, Int) -> Unit
-pub fn MockContext::text(Self, String, status? : Int) -> Unit
+pub fn MockContext::set_status(Self, Int32) -> Unit
+pub fn MockContext::text(Self, String, status? : Int32) -> Unit
 
 pub(all) struct MockRequest {
   meth : String
@@ -460,7 +475,7 @@ pub fn MockRequest::delete(String) -> Self
 pub fn MockRequest::form(Self, Map[String, String]) -> Self
 pub fn MockRequest::get(String) -> Self
 pub fn MockRequest::header(Self, String, String) -> Self
-pub fn MockRequest::json(Self, Json) -> Self
+pub fn MockRequest::json(Self, @json.Json) -> Self
 pub fn MockRequest::new(String, String) -> Self
 pub fn MockRequest::post(String) -> Self
 pub fn MockRequest::put(String) -> Self
@@ -468,16 +483,16 @@ pub fn MockRequest::query(Self, String, String) -> Self
 pub fn MockRequest::with_body(Self, String) -> Self
 
 pub(all) struct MockResponse {
-  mut status : Int
+  mut status : Int32
   mut headers : Map[String, String]
   mut body : String
   mut sent : Bool
 }
 pub fn MockResponse::get_body(Self) -> String
 pub fn MockResponse::get_header(Self, String) -> String?
-pub fn MockResponse::get_status(Self) -> Int
+pub fn MockResponse::get_status(Self) -> Int32
 pub fn MockResponse::is_sent(Self) -> Bool
-pub fn MockResponse::json(Self) -> Json?
+pub fn MockResponse::json(Self) -> @json.Json?
 pub fn MockResponse::new() -> Self
 
 pub(all) struct OAuth2Config {
@@ -489,24 +504,26 @@ pub(all) struct OAuth2Config {
   scopes : Array[String]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OAuth2Error {
   InvalidResponse(String)
   MissingField(String)
 }
-pub impl Eq for OAuth2Error
-pub impl Show for OAuth2Error
+pub fn OAuth2Error::equal(Self, Self) -> Bool
+pub fn OAuth2Error::not_equal(Self, Self) -> Bool
+pub fn OAuth2Error::to_repr(Self) -> @debug.Repr
 
 pub(all) struct OAuth2Token {
   access_token : String
   token_type : String
-  expires_in : Int
+  expires_in : Int32
   refresh_token : String
   scope : String
 }
 
 pub(all) struct RateLimitOptions {
-  limit : Int
-  window_size : Int
+  limit : Int32
+  window_size : Int32
 }
 pub fn RateLimitOptions::default() -> Self
 
@@ -529,7 +546,7 @@ pub(all) enum RedirectStatus {
   TemporaryRedirect
   PermanentRedirect
 }
-pub fn RedirectStatus::to_code(Self) -> Int
+pub fn RedirectStatus::to_code(Self) -> Int32
 
 pub(all) struct RequestIdOptions {
   header_name : String
@@ -562,7 +579,7 @@ pub fn RouterGroup::put(Self, String, @mars.Handler) -> Self
 
 pub(all) struct SecureHeadersOptions {
   hsts : Bool
-  hsts_max_age : Int
+  hsts_max_age : Int32
   hsts_include_subdomains : Bool
   no_sniff : Bool
   frame_options : String
@@ -586,7 +603,7 @@ pub fn SessionData::set(Self, String, String) -> Unit
 pub(all) struct SessionOptions {
   secret : String
   cookie_name : String
-  max_age : Int
+  max_age : Int32
   secure : Bool
 }
 pub fn SessionOptions::default(String) -> Self
@@ -596,11 +613,11 @@ pub(all) struct SseEvent {
   event : String
   data : String
   id : String
-  retry : Int
+  retry : Int32
 }
 pub fn SseEvent::data(String) -> Self
 pub fn SseEvent::format(Self) -> String
-pub fn SseEvent::full(String, String, String, Int) -> Self
+pub fn SseEvent::full(String, String, String, Int32) -> Self
 pub fn SseEvent::new(String, String) -> Self
 
 pub(all) struct SseStream {
@@ -614,32 +631,37 @@ pub async fn SseStream::send(Self, SseEvent) -> Unit
 pub async fn SseStream::send_comment(Self, String) -> Unit
 pub async fn SseStream::send_data(Self, String) -> Unit
 pub async fn SseStream::send_event(Self, String, String) -> Unit
-pub async fn SseStream::send_json(Self, String, Json) -> Unit
+pub async fn SseStream::send_json(Self, String, @json.Json) -> Unit
 
 pub(all) struct TimeoutContext {
-  start_time : Int
-  timeout_ms : Int
+  start_time : Int32
+  timeout_ms : Int32
   mut timed_out : Bool
 }
-pub fn TimeoutContext::elapsed(Self) -> Int
+pub fn TimeoutContext::elapsed(Self) -> Int32
 pub fn TimeoutContext::is_timed_out(Self) -> Bool
 pub fn TimeoutContext::mark_timed_out(Self) -> Unit
-pub fn TimeoutContext::new(Int) -> Self
+pub fn TimeoutContext::new(Int32) -> Self
 
 pub(all) struct TimeoutOptions {
-  timeout_ms : Int
+  timeout_ms : Int32
   message : String
-  status : Int
+  status : Int32
 }
 pub fn TimeoutOptions::default() -> Self
-pub fn TimeoutOptions::new(Int) -> Self
+pub fn TimeoutOptions::new(Int32) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TrailingSlashMode {
   Add
   Remove
   Keep
 }
-pub impl Eq for TrailingSlashMode
+pub fn TrailingSlashMode::equal(Self, Self) -> Bool
+pub fn TrailingSlashMode::not_equal(Self, Self) -> Bool
+pub fn TrailingSlashMode::output(Self, &Logger) -> Unit
+pub fn TrailingSlashMode::to_repr(Self) -> @debug.Repr
+pub fn TrailingSlashMode::to_string(Self) -> String
 pub impl Show for TrailingSlashMode
 
 pub(all) struct TrailingSlashOptions {
@@ -660,17 +682,19 @@ pub fn TrustedProxyConfig::none() -> Self
 pub fn TrustedProxyConfig::trust(Array[String]) -> Self
 pub fn TrustedProxyConfig::trust_all() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ValidationError {
   Required(String)
   InvalidType(String, String)
-  MinLength(String, Int)
-  MaxLength(String, Int)
+  MinLength(String, Int32)
+  MaxLength(String, Int32)
   Pattern(String, String)
   Range(String, Double, Double)
   Custom(String, String)
 }
-pub impl Eq for ValidationError
-pub impl Show for ValidationError
+pub fn ValidationError::equal(Self, Self) -> Bool
+pub fn ValidationError::not_equal(Self, Self) -> Bool
+pub fn ValidationError::to_repr(Self) -> @debug.Repr
 
 pub(all) struct ValidationResult {
   errors : Array[ValidationError]
@@ -682,13 +706,13 @@ pub fn ValidationResult::new() -> Self
 
 pub(all) struct Validator {
   result : ValidationResult
-  data : Json
+  data : @json.Json
 }
-pub fn Validator::custom(Self, String, (Json) -> Bool, String) -> Self
+pub fn Validator::custom(Self, String, (@json.Json) -> Bool, String) -> Self
 pub fn Validator::email(Self, String) -> Self
-pub fn Validator::max_length(Self, String, Int) -> Self
-pub fn Validator::min_length(Self, String, Int) -> Self
-pub fn Validator::new(Json) -> Self
+pub fn Validator::max_length(Self, String, Int32) -> Self
+pub fn Validator::min_length(Self, String, Int32) -> Self
+pub fn Validator::new(@json.Json) -> Self
 pub fn Validator::range(Self, String, Double, Double) -> Self
 pub fn Validator::required_array(Self, String) -> Self
 pub fn Validator::required_bool(Self, String) -> Self
@@ -696,14 +720,18 @@ pub fn Validator::required_number(Self, String) -> Self
 pub fn Validator::required_string(Self, String) -> Self
 pub fn Validator::validate(Self) -> ValidationResult
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WebhookResult {
   Valid
   Invalid(String)
 }
-pub impl Eq for WebhookResult
+pub fn WebhookResult::equal(Self, Self) -> Bool
+pub fn WebhookResult::not_equal(Self, Self) -> Bool
+pub fn WebhookResult::output(Self, &Logger) -> Unit
+pub fn WebhookResult::to_repr(Self) -> @debug.Repr
+pub fn WebhookResult::to_string(Self) -> String
 pub impl Show for WebhookResult
 
 // Type aliases
 
 // Traits
-

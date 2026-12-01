@@ -4,7 +4,7 @@
 
 ///|
 /// Request ID counter
-let request_id_counter : Ref[Int] = Ref::new(0)
+let request_id_counter : Ref[Int32] = Ref::new(0)
 
 ///|
 /// Request ID options
@@ -20,7 +20,7 @@ pub(all) struct RequestIdOptions {
 ///|
 /// Default request ID options
 pub fn RequestIdOptions::default() -> RequestIdOptions {
-  { header_name: "X-Request-ID", prefix: "req-", use_existing: true }
+  { header_name: "X-Request-ID", prefix: "req-", use_existing: true, }
 }
 
 ///|
@@ -36,7 +36,7 @@ fn generate_request_id(prefix : String) -> String {
 ///|
 /// Request ID middleware
 pub fn request_id(
-  options? : RequestIdOptions = RequestIdOptions::default(),
+  options~ : RequestIdOptions = RequestIdOptions::default(),
 ) -> @mars.Handler {
   async fn(ctx : @mars.Context) {
     let id = if options.use_existing {

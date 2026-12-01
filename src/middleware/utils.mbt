@@ -5,14 +5,14 @@
 ///|
 /// Safe substring extraction (start to end)
 /// @deprecated Use @mars.substring instead
-pub fn safe_substring(s : String, start : Int, end : Int) -> String {
+pub fn safe_substring(s : String, start : Int32, end : Int32) -> String {
   @mars.substring(s, start, end)
 }
 
 ///|
 /// Safe substring from start to end of string
 /// @deprecated Use @mars.substring_from instead
-pub fn safe_substring_from(s : String, start : Int) -> String {
+pub fn safe_substring_from(s : String, start : Int32) -> String {
   @mars.substring_from(s, start)
 }
 

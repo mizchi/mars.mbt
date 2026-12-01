@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "mizchi/mars/codegen"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 pub fn extract_path_params(String) -> Array[PathParam]
 
@@ -13,6 +17,7 @@ pub fn validate_routes(Array[RouteSpec]) -> Array[String]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct ClientOptions {
   name : String
   base_url_field : String
@@ -21,14 +26,16 @@ pub(all) struct ClientOptions {
 }
 pub fn ClientOptions::default() -> Self
 pub fn ClientOptions::new(String) -> Self
-pub impl Show for ClientOptions
+pub fn ClientOptions::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct PathParam {
   name : String
-  position : Int
+  position : Int32
 }
-pub impl Show for PathParam
+pub fn PathParam::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct RouteSpec {
   http_method : String
   path : String
@@ -43,9 +50,8 @@ pub fn RouteSpec::patch(String, String, String, String, description? : String) -
 pub fn RouteSpec::post(String, String, String, String, description? : String) -> Self
 pub fn RouteSpec::put(String, String, String, String, description? : String) -> Self
 pub fn RouteSpec::query(String, String, String, String, description? : String) -> Self
-pub impl Show for RouteSpec
+pub fn RouteSpec::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 
 // Traits
-

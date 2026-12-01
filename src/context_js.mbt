@@ -24,7 +24,7 @@ extern "js" fn js_exec_ctx_wait_until(
 
 ///|
 /// Implement ExecCtx trait for JsExecCtx
-pub impl ExecCtx for JsExecCtx with wait_until(self, task, name~) {
+pub impl ExecCtx for JsExecCtx with fn wait_until(self, task, name~) {
   // Convert MoonBit async function to JS Promise
   let _ = name
   let promise = @js_async.Promise::from_async(task)
@@ -61,12 +61,12 @@ extern "js" fn js_env_get_binding_json(env : JsEnv, name : String) -> String? =
 
 ///|
 /// Implement Env trait for JsEnv
-pub impl Env for JsEnv with get_var(self, name) {
+pub impl Env for JsEnv with fn get_var(self, name) {
   js_env_get_var(self, name)
 }
 
 ///|
-pub impl Env for JsEnv with get_binding(self, name) {
+pub impl Env for JsEnv with fn get_binding(self, name) {
   match js_env_get_binding_json(self, name) {
     Some(json_str) => Some(@json.parse(json_str)) catch { _ => None }
     None => None
@@ -107,7 +107,7 @@ extern "js" fn js_headers_get(headers : JsHeaders, name : String) -> String? =
 /// Headers are passed as MoonBit Map and converted to JS object in FFI
 extern "js" fn js_response_new(
   body : String,
-  status : Int,
+  status : Int32,
   headers : Map[String, String],
 ) -> JsResponse =
   #| (body, status, headers) => {
@@ -140,7 +140,7 @@ pub fn PlatformContext::new(
   js_request : JsRequest,
   response_resolve : (JsResponse) -> Unit,
 ) -> PlatformContext {
-  { js_request, js_headers: js_request_headers(js_request), response_resolve }
+  { js_request, js_headers: js_request_headers(js_request), response_resolve, }
 }
 
 ///|
@@ -225,7 +225,7 @@ pub fn Context::raw_header(self : Context, name : String) -> String? {
 fn send_js_response(
   resolve : (JsResponse) -> Unit,
   body : String,
-  status : Int,
+  status : Int32,
   headers : Map[String, String],
 ) -> Unit {
   let response = js_response_new(body, status, headers)
@@ -234,7 +234,7 @@ fn send_js_response(
 
 ///|
 /// Send a text response (JS implementation)
-pub fn Context::text(self : Context, body : String, status? : Int) -> Unit {
+pub fn Context::text(self : Context, body : String, status? : Int32) -> Unit {
   let status = status.unwrap_or(self.status)
   let headers = merge_headers(self.response_headers, {
     "Content-Type": "text/plain; charset=utf-8",
@@ -245,7 +245,7 @@ pub fn Context::text(self : Context, body : String, status? : Int) -> Unit {
 
 ///|
 /// Send a JSON response (JS implementation)
-pub fn Context::json(self : Context, data : Json, status? : Int) -> Unit {
+pub fn Context::json(self : Context, data : Json, status? : Int32) -> Unit {
   let status = status.unwrap_or(self.status)
   let headers = merge_headers(self.response_headers, {
     "Content-Type": "application/json",
@@ -261,7 +261,7 @@ pub fn Context::json(self : Context, data : Json, status? : Int) -> Unit {
 
 ///|
 /// Send an HTML response (JS implementation)
-pub fn Context::html(self : Context, body : String, status? : Int) -> Unit {
+pub fn Context::html(self : Context, body : String, status? : Int32) -> Unit {
   let status = status.unwrap_or(self.status)
   let headers = merge_headers(self.response_headers, {
     "Content-Type": "text/html; charset=utf-8",
@@ -344,41 +344,27 @@ pub fn js_method_to_request_method(meth : String) -> @http.RequestMethod {
 ///|
 /// Parse path from URL string
 fn parse_path_from_url(url : String) -> String {
-  // Find protocol end (://)
   let mut start = 0
-  let chars : Array[Char] = []
-  for c in url {
-    chars.push(c)
-  }
-  // Skip protocol
-  for i = 0; i < chars.length() - 2; i = i + 1 {
-    if chars[i] == ':' && chars[i + 1] == '/' && chars[i + 2] == '/' {
+  for i = 0; i + 2 < url.length(); i = i + 1 {
+    if url.code_unit_at(i) == ':' &&
+      url.code_unit_at(i + 1) == '/' &&
+      url.code_unit_at(i + 2) == '/' {
       start = i + 3
       break
     }
   }
-  // Find host end (first / after protocol)
-  for i = start; i < chars.length(); i = i + 1 {
-    if chars[i] == '/' {
-      // Return from this / to end
-      let buf = StringBuilder::new()
-      for j = i; j < chars.length(); j = j + 1 {
-        buf.write_char(chars[j])
-      }
-      return buf.to_string()
+  for i = start; i < url.length(); i = i + 1 {
+    if url.code_unit_at(i) == '/' {
+      return url[i:].to_owned()
     }
   }
   "/"
 }
 
 ///|
-/// Parse headers from JsHeaders to Map
-/// Note: Use ctx.raw_header() for headers not in this list
-fn parse_js_headers(js_headers : JsHeaders) -> Map[String, String] {
-  let headers : Map[String, String] = {}
-  // Common headers to check
-  // For custom headers, use ctx.raw_header("X-Custom-Header")
-  let common_headers = [
+// Keep the canonical keys of the existing public Request.headers API.
+let common_header_names : Map[String, String] = {
+  let names = [
     // Standard request headers
     "Content-Type", "Accept", "Authorization", "Cookie", "User-Agent", "Host", "Origin",
     "Referer", "Content-Length",
@@ -393,12 +379,29 @@ fn parse_js_headers(js_headers : JsHeaders) -> Map[String, String] {
     // Common custom headers
      "X-Requested-With", "X-Request-ID", "X-Correlation-ID",
   ]
-  for name in common_headers {
-    match js_headers_get(js_headers, name) {
-      Some(value) => headers.set(name, value)
-      None => ()
-    }
+  let result : Map[String, String] = Map([])
+  for name in names {
+    result[name.to_lower()] = name
   }
+  result
+}
+
+///|
+extern "js" fn js_headers_for_each(
+  headers : JsHeaders,
+  f : (String, String) -> Unit,
+) -> Unit =
+  #| (headers, f) => headers.forEach((value, name) => f(name, value))
+
+///|
+/// Visit only present headers. Custom headers remain available via raw_header.
+fn parse_js_headers(js_headers : JsHeaders) -> Map[String, String] {
+  let headers : Map[String, String] = Map([])
+  js_headers_for_each(js_headers, fn(name, value) {
+    if common_header_names.get(name) is Some(canonical) {
+      headers[canonical] = value
+    }
+  })
   headers
 }
 
@@ -409,5 +412,11 @@ pub fn js_request_to_http_request(js_req : JsRequest) -> @http.Request {
   let url = js_request_url(js_req)
   let path = parse_path_from_url(url)
   let headers = parse_js_headers(js_request_headers(js_req))
-  { meth, path, headers }
+  { meth, path, headers, }
 }
+
+///|
+pub extend JsExecCtx with ExecCtx::{wait_until}
+
+///|
+pub extend JsEnv with Env::{get_var, get_binding}

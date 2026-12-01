@@ -4,14 +4,15 @@
 
 ///|
 /// Cloudflare KV Namespace (mock interface)
+#derive(Debug)
 pub(all) struct KVNamespace {
   name : String
   priv data : Map[String, String]
-} derive(Show)
+}
 
 ///|
 pub fn KVNamespace::new(name : String) -> KVNamespace {
-  { name, data: {} }
+  { name, data: {}, }
 }
 
 ///|
@@ -38,9 +39,10 @@ pub fn KVNamespace::delete(self : KVNamespace, key : String) -> Unit {
 
 ///|
 /// Cloudflare D1 Database (mock interface)
+#derive(Debug)
 pub(all) struct D1Database {
   name : String
-} derive(Show)
+}
 
 ///|
 pub fn D1Database::new(name : String) -> D1Database {
@@ -49,9 +51,10 @@ pub fn D1Database::new(name : String) -> D1Database {
 
 ///|
 /// Cloudflare R2 Bucket (mock interface)
+#derive(Debug)
 pub(all) struct R2Bucket {
   name : String
-} derive(Show)
+}
 
 ///|
 pub fn R2Bucket::new(name : String) -> R2Bucket {
@@ -73,7 +76,7 @@ pub(all) struct CloudflareEnv {
 
 ///|
 pub fn CloudflareEnv::new() -> CloudflareEnv {
-  { vars: {}, kv: {}, d1: {}, r2: {} }
+  { vars: {}, kv: {}, d1: {}, r2: {}, }
 }
 
 ///|
@@ -158,7 +161,7 @@ pub fn CloudflareEnv::to_map_env(self : CloudflareEnv) -> @mars.MapEnv {
     env.vars.set(name, value)
   }
   // Store bindings info as JSON
-  let bindings : Map[String, Json] = {}
+  let bindings : Map[String, Json] = Map::new()
   for name, _ in self.kv {
     bindings.set("kv:" + name, Json::string("KVNamespace"))
   }
@@ -189,6 +192,7 @@ pub fn cloudflare_handler(
     // would require WASM-specific bindings
     ignore(app)
     ignore(env)
+    @async.pause()
     ctx.text("Cloudflare Workers handler")
   })
 }
@@ -197,3 +201,12 @@ pub fn cloudflare_handler(
 pub fn cloudflare_runtime() -> RuntimeTarget {
   RuntimeTarget::Cloudflare
 }
+
+///|
+pub extend D1Database with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend KVNamespace with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend R2Bucket with @moonbitlang/core/debug.Debug::{to_repr}

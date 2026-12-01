@@ -1,0 +1,2 @@
+# Unified diff context can contain blank lines, including at the patch EOF.
+bench/patches/*.patch whitespace=-blank-at-eol,-blank-at-eof

@@ -7,12 +7,32 @@ on:
   pull_request:
 
 jobs:
+  fmt-info:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install MoonBit CLI
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Moon update
+        run: moon update
+      - name: Moon fmt
+        run: moon fmt
+      - name: Ensure fmt has no diff
+        run: git diff --exit-code
+      - name: Moon info
+        run: moon info
+      - name: Ensure info has no diff
+        run: git diff --exit-code
+
   test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        target: [native, js]
+        target: [js, native]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,27 +43,10 @@ jobs:
       - name: Moon update
         run: moon update
       - name: Moon check
-        run: moon check --target ${{ matrix.target }}
+        run: moon check --deny-warn --target ${{ matrix.target }}
+      - name: Build Mars and the benchmarks
+        run: |
+          moon build --target ${{ matrix.target }}
+          moon -C bench build --target ${{ matrix.target }}
       - name: Moon test
         run: moon test --target ${{ matrix.target }}
-      - name: Deno Deploy adapter smoke test
-        if: matrix.target == 'js'
-        run: moon test src/adapters/deno_deploy_runtime_test.mbt --target js
-
-  wasm-check:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [wasm, wasm-gc]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install MoonBit CLI
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - name: Moon update
-        run: moon update
-      - name: Moon check
-        run: moon check --target ${{ matrix.target }}

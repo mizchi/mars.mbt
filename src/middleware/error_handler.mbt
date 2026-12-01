@@ -5,77 +5,77 @@
 ///|
 /// HTTP Error
 pub(all) struct HttpError {
-  status : Int
+  status : Int32
   message : String
   details : String
 }
 
 ///|
 /// Create HTTP error
-pub fn HttpError::new(status : Int, message : String) -> HttpError {
-  { status, message, details: "" }
+pub fn HttpError::new(status : Int32, message : String) -> HttpError {
+  { status, message, details: "", }
 }
 
 ///|
 /// Create HTTP error with details
 pub fn HttpError::with_details(
-  status : Int,
+  status : Int32,
   message : String,
   details : String,
 ) -> HttpError {
-  { status, message, details }
+  { status, message, details, }
 }
 
 ///|
 /// Common HTTP errors
-pub fn HttpError::bad_request(message? : String = "Bad Request") -> HttpError {
+pub fn HttpError::bad_request(message~ : String = "Bad Request") -> HttpError {
   HttpError::new(400, message)
 }
 
 ///|
-pub fn HttpError::unauthorized(message? : String = "Unauthorized") -> HttpError {
+pub fn HttpError::unauthorized(message~ : String = "Unauthorized") -> HttpError {
   HttpError::new(401, message)
 }
 
 ///|
-pub fn HttpError::forbidden(message? : String = "Forbidden") -> HttpError {
+pub fn HttpError::forbidden(message~ : String = "Forbidden") -> HttpError {
   HttpError::new(403, message)
 }
 
 ///|
-pub fn HttpError::not_found(message? : String = "Not Found") -> HttpError {
+pub fn HttpError::not_found(message~ : String = "Not Found") -> HttpError {
   HttpError::new(404, message)
 }
 
 ///|
 pub fn HttpError::method_not_allowed(
-  message? : String = "Method Not Allowed",
+  message~ : String = "Method Not Allowed",
 ) -> HttpError {
   HttpError::new(405, message)
 }
 
 ///|
-pub fn HttpError::conflict(message? : String = "Conflict") -> HttpError {
+pub fn HttpError::conflict(message~ : String = "Conflict") -> HttpError {
   HttpError::new(409, message)
 }
 
 ///|
 pub fn HttpError::unprocessable(
-  message? : String = "Unprocessable Entity",
+  message~ : String = "Unprocessable Entity",
 ) -> HttpError {
   HttpError::new(422, message)
 }
 
 ///|
 pub fn HttpError::internal(
-  message? : String = "Internal Server Error",
+  message~ : String = "Internal Server Error",
 ) -> HttpError {
   HttpError::new(500, message)
 }
 
 ///|
 pub fn HttpError::service_unavailable(
-  message? : String = "Service Unavailable",
+  message~ : String = "Service Unavailable",
 ) -> HttpError {
   HttpError::new(503, message)
 }
@@ -94,19 +94,19 @@ pub(all) struct ErrorHandlerOptions {
 ///|
 /// Default error handler options
 pub fn ErrorHandlerOptions::default() -> ErrorHandlerOptions {
-  { show_details: false, render: default_error_render, json: false }
+  { show_details: false, render: default_error_render, json: false, }
 }
 
 ///|
 /// Development error handler options (shows details)
 pub fn ErrorHandlerOptions::development() -> ErrorHandlerOptions {
-  { show_details: true, render: default_error_render, json: false }
+  { show_details: true, render: default_error_render, json: false, }
 }
 
 ///|
 /// JSON error handler options
 pub fn ErrorHandlerOptions::json_api() -> ErrorHandlerOptions {
-  { show_details: false, render: default_error_render, json: true }
+  { show_details: false, render: default_error_render, json: true, }
 }
 
 ///|
@@ -124,10 +124,10 @@ fn default_error_render(err : HttpError) -> String {
 pub async fn send_error(
   ctx : @mars.Context,
   err : HttpError,
-  options? : ErrorHandlerOptions = ErrorHandlerOptions::default(),
+  options~ : ErrorHandlerOptions = ErrorHandlerOptions::default(),
 ) -> Unit {
   if options.json {
-    let json = if options.show_details && not(err.details.is_empty()) {
+    let json = if options.show_details && !err.details.is_empty() {
       Json::object({
         "error": Json::string(err.message),
         "details": Json::string(err.details),
@@ -161,7 +161,7 @@ pub fn not_found_handler(render : (@mars.Context) -> String) -> @mars.Handler {
 
 ///|
 /// Simple not found handler
-pub fn not_found_simple(message? : String = "Not Found") -> @mars.Handler {
+pub fn not_found_simple(message~ : String = "Not Found") -> @mars.Handler {
   async fn(ctx : @mars.Context) raise Error { ctx.text(message, status=404) }
 }
 

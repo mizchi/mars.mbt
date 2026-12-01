@@ -4,15 +4,16 @@
 
 ///|
 /// Validation error
+#derive(Debug, Eq)
 pub(all) enum ValidationError {
   Required(String)
   InvalidType(String, String)
-  MinLength(String, Int)
-  MaxLength(String, Int)
+  MinLength(String, Int32)
+  MaxLength(String, Int32)
   Pattern(String, String)
   Range(String, Double, Double)
   Custom(String, String)
-} derive(Show, Eq)
+}
 
 ///|
 /// Validation result
@@ -23,7 +24,7 @@ pub(all) struct ValidationResult {
 ///|
 /// Create a new validation result
 pub fn ValidationResult::new() -> ValidationResult {
-  { errors: [] }
+  { errors: [], }
 }
 
 ///|
@@ -75,7 +76,7 @@ pub(all) struct Validator {
 ///|
 /// Create a validator from JSON
 pub fn Validator::new(data : Json) -> Validator {
-  { result: ValidationResult::new(), data }
+  { result: ValidationResult::new(), data, }
 }
 
 ///|
@@ -101,7 +102,7 @@ pub fn Validator::required_string(
 pub fn Validator::min_length(
   self : Validator,
   field : String,
-  min : Int,
+  min : Int32,
 ) -> Validator {
   match get_json_field(self.data, field) {
     Some(String(s)) =>
@@ -118,7 +119,7 @@ pub fn Validator::min_length(
 pub fn Validator::max_length(
   self : Validator,
   field : String,
-  max : Int,
+  max : Int32,
 ) -> Validator {
   match get_json_field(self.data, field) {
     Some(String(s)) =>
@@ -195,7 +196,7 @@ pub fn Validator::custom(
   check : (Json) -> Bool,
   message : String,
 ) -> Validator {
-  if not(check(self.data)) {
+  if !check(self.data) {
     self.result.add_error(ValidationError::Custom(field, message))
   }
   self
@@ -212,7 +213,7 @@ pub fn Validator::validate(self : Validator) -> ValidationResult {
 pub fn Validator::email(self : Validator, field : String) -> Validator {
   match get_json_field(self.data, field) {
     Some(String(s)) =>
-      if not(is_valid_email(s)) {
+      if !is_valid_email(s) {
         self.result.add_error(
           ValidationError::Pattern(field, "valid email address"),
         )
@@ -264,7 +265,7 @@ pub fn validate_body(validator_fn : (Validator) -> Validator) -> @mars.Handler {
     }
     let validator = validator_fn(Validator::new(json))
     let result = validator.validate()
-    if not(result.is_valid()) {
+    if !result.is_valid() {
       let errors : Array[Json] = []
       for msg in result.messages() {
         errors.push(Json::string(msg))
@@ -273,3 +274,9 @@ pub fn validate_body(validator_fn : (Validator) -> Validator) -> @mars.Handler {
     }
   }
 }
+
+///|
+pub extend ValidationError with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend ValidationError with Eq::{not_equal, equal}

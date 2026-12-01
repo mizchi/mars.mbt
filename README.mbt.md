@@ -53,15 +53,19 @@ async fn main {
   }))
 
   // Start server
-  app.serve(@socket.Addr::parse("127.0.0.1:3000"))
+  app.serve(host="127.0.0.1", port=3000)
 }
 ```
 
 ## JWT Middleware
 
-`jwt_bearer_with_key`, `jwt_bearer_with_jwks`, and `jwks_fetch_*` are
-temporarily disabled while cross-target JWT support is being redesigned.
-Current behavior is fail-closed (always unauthorized).
+`jwt_bearer_with_key` and `jwt_bearer_with_jwks` are temporarily disabled
+while cross-target JWT verification is being redesigned. Current verifier
+behavior is fail-closed (always unauthorized).
+
+`jwks_fetch_native`, `jwks_fetch_node`, and `jwks_fetch_wasm` fetch JWKS
+documents for applications that need the transport helper directly. Native and
+Node.js targets use `mizchi/x/http`.
 
 Claims helper APIs are still available:
 
@@ -82,12 +86,13 @@ Claims helper APIs are still available:
 - `Mars::patch(path, handler) -> Mars` - Register PATCH route
 - `Mars::all(path, handler) -> Mars` - Register route for all methods
 - `Mars::use_(middleware) -> Mars` - Add middleware
-- `Mars::serve(addr)` - Start HTTP server
+- `Mars::serve(host?, port?)` - Start HTTP server
 
 ### Context
 
 - `Context::param(name) -> String?` - Get URL parameter
 - `Context::path() -> String` - Get request path
+- `Context::request() -> @http.Request` - Get raw HTTP request
 - `Context::header(name) -> String?` - Get request header
 - `Context::text(body, status?)` - Send text response
 - `Context::json(data, status?)` - Send JSON response
@@ -102,6 +107,12 @@ Claims helper APIs are still available:
 - `/users/:id{[0-9]+}` - Regex-constrained parameter
 - `/files/*` - Wildcard (matches any path)
 - `/api/:type?` - Optional parameter
+
+## Benchmarks
+
+Run `just bench` for the Mars/Hono comparison or `just bench-router native`
+for the native router microbenchmarks. The [implementation review](docs/implementation-benchmark.md)
+includes measured results, raw samples, and the `just bench-compare` baseline workflow.
 
 ## License
 

@@ -1,14 +1,9 @@
 import {
-  "mizchi/mars" as @mars,
-  "moonbitlang/async",
-  "moonbitlang/async/socket",
+  "mizchi/mars",
 }
 
+pkgtype(kind: "executable")
+
 options(
-  "is-main": true,
-  targets: {
-    "main.mbt": [ "native" ],
-    "main_js.mbt": [ "js" ],
-    "main_wasm.mbt": [ "wasm", "wasm-gc" ],
-  },
+  targets: { "main.mbt": [ "native" ], "main_js.mbt": [ "js" ] },
 )

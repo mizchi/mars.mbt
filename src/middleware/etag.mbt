@@ -12,13 +12,13 @@ pub(all) struct ETagOptions {
 ///|
 /// Default ETag options
 pub fn ETagOptions::default() -> ETagOptions {
-  { weak: true }
+  { weak: true, }
 }
 
 ///|
 /// Strong ETag options
 pub fn ETagOptions::strong() -> ETagOptions {
-  { weak: false }
+  { weak: false, }
 }
 
 ///|
@@ -35,7 +35,7 @@ pub fn generate_etag(content : String, weak : Bool) -> String {
 
 ///|
 /// Simple hash function for ETag generation
-fn simple_hash(s : String) -> Int {
+fn simple_hash(s : String) -> Int32 {
   let mut hash = 0
   for c in s {
     hash = (hash << 5) - hash + c.to_int()
@@ -52,7 +52,7 @@ let etag_hex_chars : FixedArray[Char] = [
 
 ///|
 /// Convert hash to hex string
-fn hash_to_hex(hash : Int) -> String {
+fn hash_to_hex(hash : Int32) -> String {
   let buf = StringBuilder::new()
   for i = 0; i < 8; i = i + 1 {
     let nibble = (hash >> (28 - i * 4)) & 0x0F
@@ -104,9 +104,9 @@ fn split_etags(s : String) -> Array[String] {
   let mut in_quotes = false
   for c in s {
     if c == '"' {
-      in_quotes = not(in_quotes)
+      in_quotes = !in_quotes
       current.write_char(c)
-    } else if c == ',' && not(in_quotes) {
+    } else if c == ',' && !in_quotes {
       result.push(current.to_string())
       current.reset()
     } else {
@@ -146,7 +146,7 @@ fn trim_etag(s : String) -> String {
 pub fn set_etag(
   ctx : @mars.Context,
   content : String,
-  options? : ETagOptions = ETagOptions::default(),
+  options~ : ETagOptions = ETagOptions::default(),
 ) -> Bool {
   let etag = generate_etag(content, options.weak)
   ctx.set_header("ETag", etag)

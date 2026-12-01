@@ -2,11 +2,11 @@
 package "spin-mars-router-demo/impl"
 
 // Values
-pub fn cabi_realloc(Int, Int, Int, Int) -> Int
+pub fn cabi_realloc(Int32, Int32, Int32, Int32) -> Int32
 
 pub fn run() -> Result[Unit, Unit]
 
-pub fn wasmExportRun() -> Int
+pub fn wasmExportRun() -> Int32
 
 // Errors
 
@@ -15,4 +15,3 @@ pub fn wasmExportRun() -> Int
 // Type aliases
 
 // Traits
-

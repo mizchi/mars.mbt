@@ -19,7 +19,7 @@ pub(all) enum RedirectStatus {
 
 ///|
 /// Get status code for redirect type
-pub fn RedirectStatus::to_code(self : RedirectStatus) -> Int {
+pub fn RedirectStatus::to_code(self : RedirectStatus) -> Int32 {
   match self {
     MovedPermanently => 301
     Found => 302
@@ -43,13 +43,13 @@ pub(all) struct RedirectRule {
 ///|
 /// Create permanent redirect rule (301)
 pub fn RedirectRule::permanent(from : String, to : String) -> RedirectRule {
-  { from, to, status: MovedPermanently }
+  { from, to, status: MovedPermanently, }
 }
 
 ///|
 /// Create temporary redirect rule (302)
 pub fn RedirectRule::temporary(from : String, to : String) -> RedirectRule {
-  { from, to, status: Found }
+  { from, to, status: Found, }
 }
 
 ///|
@@ -128,7 +128,7 @@ pub fn redirect_rules(options : RedirectOptions) -> @mars.Handler {
 pub async fn redirect(
   ctx : @mars.Context,
   url : String,
-  status? : RedirectStatus = Found,
+  status~ : RedirectStatus = Found,
 ) -> Unit {
   ctx.set_header("Location", url)
   ctx.text("", status=status.to_code())
@@ -171,12 +171,12 @@ pub fn www_redirect(add_www : Bool) -> @mars.Handler {
       return
     }
     let has_www = host.has_prefix("www.")
-    if add_www && not(has_www) {
+    if add_www && !has_www {
       let path = ctx.path()
       let url = "https://www." + host + path
       ctx.set_header("Location", url)
       ctx.text("", status=301)
-    } else if not(add_www) && has_www {
+    } else if !add_www && has_www {
       let path = ctx.path()
       let new_host = safe_substring_from(host, 4)
       let url = "https://" + new_host + path

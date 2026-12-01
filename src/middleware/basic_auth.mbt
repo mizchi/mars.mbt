@@ -32,7 +32,7 @@ fn constant_time_compare_auth(a : String, b : String) -> Bool {
 pub fn BasicAuthOptions::simple(
   username : String,
   password : String,
-  realm? : String = "Restricted",
+  realm~ : String = "Restricted",
 ) -> BasicAuthOptions {
   {
     realm,
@@ -47,9 +47,9 @@ pub fn BasicAuthOptions::simple(
 /// Create basic auth options with custom validator
 pub fn BasicAuthOptions::custom(
   validate : (String, String) -> Bool,
-  realm? : String = "Restricted",
+  realm~ : String = "Restricted",
 ) -> BasicAuthOptions {
-  { realm, validate }
+  { realm, validate, }
 }
 
 ///|
@@ -60,7 +60,7 @@ pub fn basic_auth(options : BasicAuthOptions) -> @mars.Handler {
       send_auth_required(ctx, options.realm)
       return
     }
-    if not(auth.has_prefix("Basic ")) {
+    if !auth.has_prefix("Basic ") {
       send_auth_required(ctx, options.realm)
       return
     }
@@ -69,7 +69,7 @@ pub fn basic_auth(options : BasicAuthOptions) -> @mars.Handler {
       send_auth_required(ctx, options.realm)
       return
     }
-    if not((options.validate)(username, password)) {
+    if !(options.validate)(username, password) {
       send_auth_required(ctx, options.realm)
       return
     }
@@ -87,7 +87,7 @@ async fn send_auth_required(ctx : @mars.Context, realm : String) -> Unit {
 
 ///|
 /// Extract substring after prefix
-fn extract_after_prefix(s : String, start : Int) -> String {
+fn extract_after_prefix(s : String, start : Int32) -> String {
   let buf = StringBuilder::new()
   let mut i = 0
   for c in s {
@@ -118,7 +118,7 @@ fn decode_base64_credentials(encoded : String) -> (String, String)? {
 
 ///|
 /// Find character in string
-fn find_char_basic(s : String, c : Char) -> Int {
+fn find_char_basic(s : String, c : Char) -> Int32 {
   for i, ch in s {
     if ch == c {
       return i
@@ -129,7 +129,7 @@ fn find_char_basic(s : String, c : Char) -> Int {
 
 ///|
 /// Extract substring
-fn extract_substring_basic(s : String, start : Int, end : Int) -> String {
+fn extract_substring_basic(s : String, start : Int32, end : Int32) -> String {
   let buf = StringBuilder::new()
   let mut i = 0
   for c in s {
@@ -172,7 +172,7 @@ fn decode_base64_simple(encoded : String) -> String {
 
 ///|
 /// Get Base64 character value
-fn base64_char_value(c : Char, table : String) -> Int {
+fn base64_char_value(c : Char, table : String) -> Int32 {
   if c == '=' {
     return -1
   }

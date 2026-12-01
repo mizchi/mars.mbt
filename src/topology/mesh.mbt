@@ -4,7 +4,7 @@
 // No re-gossip needed since all peers communicate directly.
 
 ///|
-pub fn run_mesh(config : SimConfig, seed : Int) -> SimResult {
+pub fn run_mesh(config : SimConfig, seed : Int32) -> SimResult {
   let rng = Rng::new(seed)
   let ns = config.namespaces
   let n = config.num_peers
@@ -16,7 +16,7 @@ pub fn run_mesh(config : SimConfig, seed : Int) -> SimResult {
   }
   // Full mesh pipes: pipes[i][j] = pipe from i to j
   let pipes : Array[Array[NetPipe]] = []
-  let peer_pings : Array[Int] = []
+  let peer_pings : Array[Int32] = []
   for pc in config.ping_config {
     for _j in 0..<pc.count {
       peer_pings.push(pc.ping_ms)
@@ -82,5 +82,5 @@ pub fn run_mesh(config : SimConfig, seed : Int) -> SimResult {
       convergence_tick = tick
     }
   }
-  { topology_name: "mesh", convergence_tick, total_messages, per_tick }
+  { topology_name: "mesh", convergence_tick, total_messages, per_tick, }
 }

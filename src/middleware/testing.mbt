@@ -15,7 +15,7 @@ pub(all) struct MockRequest {
 ///|
 /// Create a new mock request
 pub fn MockRequest::new(meth : String, path : String) -> MockRequest {
-  { meth, path, headers: {}, body: "", query: {} }
+  { meth, path, headers: {}, body: "", query: {}, }
 }
 
 ///|
@@ -77,7 +77,7 @@ pub fn MockRequest::form(
   let buf = StringBuilder::new()
   let mut first = true
   for key, value in data {
-    if not(first) {
+    if !first {
       buf.write_char('&')
     }
     first = false
@@ -124,7 +124,7 @@ pub fn MockRequest::basic_auth(
 ///|
 /// Mock response
 pub(all) struct MockResponse {
-  mut status : Int
+  mut status : Int32
   mut headers : Map[String, String]
   mut body : String
   mut sent : Bool
@@ -133,7 +133,7 @@ pub(all) struct MockResponse {
 ///|
 /// Create empty mock response
 pub fn MockResponse::new() -> MockResponse {
-  { status: 200, headers: {}, body: "", sent: false }
+  { status: 200, headers: {}, body: "", sent: false, }
 }
 
 ///|
@@ -144,7 +144,7 @@ pub fn MockResponse::is_sent(self : MockResponse) -> Bool {
 
 ///|
 /// Get status code
-pub fn MockResponse::get_status(self : MockResponse) -> Int {
+pub fn MockResponse::get_status(self : MockResponse) -> Int32 {
   self.status
 }
 
@@ -179,7 +179,7 @@ pub(all) struct MockContext {
 ///|
 /// Create mock context from request
 pub fn MockContext::from_request(request : MockRequest) -> MockContext {
-  { request, response: MockResponse::new(), data: {}, params: {} }
+  { request, response: MockResponse::new(), data: {}, params: {}, }
 }
 
 ///|
@@ -257,7 +257,7 @@ pub fn MockContext::set_header(
 
 ///|
 /// Set response status
-pub fn MockContext::set_status(self : MockContext, status : Int) -> Unit {
+pub fn MockContext::set_status(self : MockContext, status : Int32) -> Unit {
   self.response.status = status
 }
 
@@ -266,7 +266,7 @@ pub fn MockContext::set_status(self : MockContext, status : Int) -> Unit {
 pub fn MockContext::text(
   self : MockContext,
   body : String,
-  status? : Int = 200,
+  status~ : Int32 = 200,
 ) -> Unit {
   self.response.status = status
   self.response.body = body
@@ -279,7 +279,7 @@ pub fn MockContext::text(
 pub fn MockContext::json_response(
   self : MockContext,
   data : Json,
-  status? : Int = 200,
+  status~ : Int32 = 200,
 ) -> Unit {
   self.response.status = status
   self.response.body = data.stringify()
@@ -326,7 +326,7 @@ fn url_encode_test(s : String) -> String {
 
 ///|
 /// Hex char for testing
-fn hex_char_test(n : Int) -> Char {
+fn hex_char_test(n : Int32) -> Char {
   if n < 10 {
     ('0'.to_int() + n).unsafe_to_char()
   } else {
@@ -342,7 +342,7 @@ fn base64_encode_test(s : String) -> String {
   for c in table {
     table_chars.push(c)
   }
-  let bytes : Array[Int] = []
+  let bytes : Array[Int32] = []
   for c in s {
     bytes.push(c.to_int())
   }
@@ -371,7 +371,7 @@ fn base64_encode_test(s : String) -> String {
 
 ///|
 /// Test assertion helper
-pub fn assert_status(response : MockResponse, expected : Int) -> Bool {
+pub fn assert_status(response : MockResponse, expected : Int32) -> Bool {
   response.status == expected
 }
 

@@ -2,13 +2,13 @@
 /// TrieRouter - A trie-based HTTP router
 pub(all) struct TrieRouter {
   root : Node
-  mut order : Int
+  mut order : Int32
 }
 
 ///|
 /// Create a new TrieRouter
 pub fn TrieRouter::new() -> TrieRouter {
-  { root: Node::new(), order: 0 }
+  { root: Node::new(), order: 0, }
 }
 
 ///|
@@ -33,11 +33,9 @@ pub fn TrieRouter::add(
     Some(paths) =>
       for p in paths {
         let _ = self.root.insert(meth_str, p, handler_id, self.order)
-
       }
     None => {
       let _ = self.root.insert(meth_str, path, handler_id, self.order)
-
     }
   }
   @router.HandlerId(handler_id)
@@ -61,16 +59,16 @@ pub fn TrieRouter::match_(
 
 ///|
 /// Implement Router trait for TrieRouter
-pub impl @router.Router for TrieRouter with name(self) {
+pub impl @router.Router for TrieRouter with fn name(self) {
   self.name()
 }
 
 ///|
-pub impl @router.Router for TrieRouter with add(self, meth, path) {
+pub impl @router.Router for TrieRouter with fn add(self, meth, path) {
   self.add(meth, path)
 }
 
 ///|
-pub impl @router.Router for TrieRouter with match_(self, meth, path) {
+pub impl @router.Router for TrieRouter with fn match_(self, meth, path) {
   self.match_(meth, path)
 }

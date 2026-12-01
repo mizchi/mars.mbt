@@ -23,7 +23,7 @@ pub(all) struct ExecutionContext {
 ///|
 /// Create a new ExecutionContext
 pub fn ExecutionContext::new() -> ExecutionContext {
-  { tasks: [], active: true }
+  { tasks: [], active: true, }
 }
 
 ///|
@@ -32,22 +32,22 @@ pub fn ExecutionContext::new() -> ExecutionContext {
 pub fn ExecutionContext::wait_until(
   self : ExecutionContext,
   task : async () -> Unit,
-  name? : String = "background",
+  name~ : String = "background",
 ) -> Unit {
   if self.active {
-    self.tasks.push({ task, name })
+    self.tasks.push({ task, name, })
   }
 }
 
 ///|
 /// Implement ExecCtx trait for ExecutionContext
-pub impl ExecCtx for ExecutionContext with wait_until(self, task, name~) {
+pub impl ExecCtx for ExecutionContext with fn wait_until(self, task, name~) {
   self.wait_until(task, name~)
 }
 
 ///|
 /// Get number of pending tasks
-pub fn ExecutionContext::pending_count(self : ExecutionContext) -> Int {
+pub fn ExecutionContext::pending_count(self : ExecutionContext) -> Int32 {
   self.tasks.length()
 }
 

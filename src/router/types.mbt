@@ -7,7 +7,7 @@ pub(all) struct Params {
 ///|
 /// Create a new empty Params
 pub fn Params::new() -> Params {
-  { data: Map::new() }
+  { data: Map::new(), }
 }
 
 ///|
@@ -18,10 +18,9 @@ pub fn Params::with_param(
   key : String,
   value : String,
 ) -> Params {
-  let new_data : Map[String, String] = Map::new()
-  self.data.each(fn(k, v) { new_data.set(k, v) })
+  let new_data = self.data.copy()
   new_data.set(key, value)
-  { data: new_data }
+  { data: new_data, }
 }
 
 ///|
@@ -51,13 +50,11 @@ pub fn Params::to_map(self : Params) -> Map[String, String] {
 ///|
 /// Clone params
 pub fn Params::clone(self : Params) -> Params {
-  let new_data : Map[String, String] = Map::new()
-  self.data.each(fn(k, v) { new_data.set(k, v) })
-  { data: new_data }
+  { data: self.data.copy(), }
 }
 
 ///|
-pub impl Show for Params with output(self, logger) {
+pub impl Show for Params with fn output(self, logger) {
   logger.write_string("Params(")
   logger.write_object(self.data)
   logger.write_string(")")
@@ -73,7 +70,7 @@ pub(all) struct MatchResult[H] {
 ///|
 /// Create an empty match result
 pub fn[H] MatchResult::empty() -> MatchResult[H] {
-  { handlers: [] }
+  { handlers: [], }
 }
 
 ///|
@@ -84,6 +81,7 @@ pub fn[H] MatchResult::is_empty(self : MatchResult[H]) -> Bool {
 
 ///|
 /// HTTP method type
+#derive(Eq, Hash)
 pub(all) enum Method {
   Get
   Post
@@ -96,10 +94,10 @@ pub(all) enum Method {
   Trace
   Query
   All
-} derive(Eq, Hash)
+}
 
 ///|
-pub impl Show for Method with output(self, logger) {
+pub impl Show for Method with fn output(self, logger) {
   let s = match self {
     Get => "GET"
     Post => "POST"
@@ -152,3 +150,15 @@ pub fn Method::from_string(s : String) -> Method? {
     _ => None
   }
 }
+
+///|
+pub extend Params with Show::{to_string, output}
+
+///|
+pub extend Method with Eq::{not_equal, equal}
+
+///|
+pub extend Method with Hash::{hash, hash_combine}
+
+///|
+pub extend Method with Show::{output}

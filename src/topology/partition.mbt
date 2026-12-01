@@ -5,7 +5,7 @@
 // After reconnect, convergence should be achieved.
 
 ///|
-fn is_partitioned(peer_idx : Int, partitioned_peers : Array[Int]) -> Bool {
+fn is_partitioned(peer_idx : Int32, partitioned_peers : Array[Int32]) -> Bool {
   for p in partitioned_peers {
     if p == peer_idx {
       return true
@@ -15,7 +15,7 @@ fn is_partitioned(peer_idx : Int, partitioned_peers : Array[Int]) -> Bool {
 }
 
 ///|
-pub fn run_partition(config : PartitionConfig, seed : Int) -> SimResult {
+pub fn run_partition(config : PartitionConfig, seed : Int32) -> SimResult {
   let rng = Rng::new(seed)
   let ns = config.base.namespaces
   let n = config.base.num_peers
@@ -99,5 +99,5 @@ pub fn run_partition(config : PartitionConfig, seed : Int) -> SimResult {
       convergence_tick = tick
     }
   }
-  { topology_name: "partition", convergence_tick, total_messages, per_tick }
+  { topology_name: "partition", convergence_tick, total_messages, per_tick, }
 }

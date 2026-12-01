@@ -2,77 +2,77 @@
 
 ///|
 /// Load byte from linear memory (i32.load8_u)
-extern "wasm" fn mem_load8(ptr : Int) -> Int =
+extern "wasm" fn mem_load8(ptr : Int32) -> Int32 =
   #|(func (param i32) (result i32) (i32.load8_u (local.get 0)))
 
 ///|
 /// Store byte to linear memory (i32.store8)
-extern "wasm" fn mem_store8(ptr : Int, val : Int) -> Unit =
+extern "wasm" fn mem_store8(ptr : Int32, val : Int32) -> Unit =
   #|(func (param i32 i32) (result i32) (i32.store8 (local.get 0) (local.get 1)) (i32.const 0))
 
 ///|
 /// Load i32 from linear memory (i32.load)
-extern "wasm" fn mem_load32(ptr : Int) -> Int =
+extern "wasm" fn mem_load32(ptr : Int32) -> Int32 =
   #|(func (param i32) (result i32) (i32.load (local.get 0)))
 
 ///|
 /// Store i32 to linear memory (i32.store)
-extern "wasm" fn mem_store32(ptr : Int, val : Int) -> Unit =
+extern "wasm" fn mem_store32(ptr : Int32, val : Int32) -> Unit =
   #|(func (param i32 i32) (result i32) (i32.store (local.get 0) (local.get 1)) (i32.const 0))
 
 ///|
 /// Load i64 from linear memory (i64.load)
-extern "wasm" fn mem_load64(ptr : Int) -> Int64 =
+extern "wasm" fn mem_load64(ptr : Int32) -> Int64 =
   #|(func (param i32) (result i64) (i64.load (local.get 0)))
 
 ///|
 /// Store i64 to linear memory (i64.store)
-extern "wasm" fn mem_store64(ptr : Int, val : Int64) -> Unit =
+extern "wasm" fn mem_store64(ptr : Int32, val : Int64) -> Unit =
   #|(func (param i32 i64) (result i32) (i64.store (local.get 0) (local.get 1)) (i32.const 0))
 
 ///|
 /// Load f32 from linear memory (f32.load)
-extern "wasm" fn mem_load_f32(ptr : Int) -> Float =
+extern "wasm" fn mem_load_f32(ptr : Int32) -> Float =
   #|(func (param i32) (result f32) (f32.load (local.get 0)))
 
 ///|
 /// Store f32 to linear memory (f32.store)
-extern "wasm" fn mem_store_f32(ptr : Int, val : Float) -> Unit =
+extern "wasm" fn mem_store_f32(ptr : Int32, val : Float) -> Unit =
   #|(func (param i32 f32) (result i32) (f32.store (local.get 0) (local.get 1)) (i32.const 0))
 
 ///|
 /// Load f64 from linear memory (f64.load)
-extern "wasm" fn mem_load_f64(ptr : Int) -> Double =
+extern "wasm" fn mem_load_f64(ptr : Int32) -> Double =
   #|(func (param i32) (result f64) (f64.load (local.get 0)))
 
 ///|
 /// Store f64 to linear memory (f64.store)
-extern "wasm" fn mem_store_f64(ptr : Int, val : Double) -> Unit =
+extern "wasm" fn mem_store_f64(ptr : Int32, val : Double) -> Unit =
   #|(func (param i32 f64) (result i32) (f64.store (local.get 0) (local.get 1)) (i32.const 0))
 
 ///|
 /// Get current memory size in pages (memory.size)
-extern "wasm" fn mem_size() -> Int =
+extern "wasm" fn mem_size() -> Int32 =
   #|(func (result i32) (memory.size))
 
 ///|
 /// Grow memory by pages (memory.grow)
-extern "wasm" fn mem_grow(pages : Int) -> Int =
+extern "wasm" fn mem_grow(pages : Int32) -> Int32 =
   #|(func (param i32) (result i32) (memory.grow (local.get 0)))
 
 ///|
 /// Heap base address (skip first 64KB for safety)
-let heap_base : Int = 65536
+let heap_base : Int32 = 65536
 
 ///|
 /// Get current heap offset
-fn get_heap_offset() -> Int {
+fn get_heap_offset() -> Int32 {
   mem_load32(0)
 }
 
 ///|
 /// Set heap offset
-fn set_heap_offset(offset : Int) -> Unit {
+fn set_heap_offset(offset : Int32) -> Unit {
   mem_store32(0, offset)
 }
 
@@ -89,11 +89,11 @@ fn ensure_heap_init() -> Unit {
 ///|
 /// Called by host to allocate memory for passing data
 pub fn cabi_realloc(
-  _old_ptr : Int,
-  _old_size : Int,
-  align : Int,
-  new_size : Int,
-) -> Int {
+  _old_ptr : Int32,
+  _old_size : Int32,
+  align : Int32,
+  new_size : Int32,
+) -> Int32 {
   ensure_heap_init()
   let offset = get_heap_offset()
   // Align offset
@@ -120,8 +120,8 @@ pub fn cabi_reset() -> Unit {
 
 ///|
 /// Lift a string from linear memory
-pub fn cabi_lift_string(ptr : Int, len : Int) -> String {
-  let bytes : Array[Byte] = Array::new(capacity=len)
+pub fn cabi_lift_string(ptr : Int32, len : Int32) -> String {
+  let bytes : Array[Byte] = Array(capacity=len)
   for i in 0..<len {
     bytes.push(mem_load8(ptr + i).to_byte())
   }
@@ -130,7 +130,7 @@ pub fn cabi_lift_string(ptr : Int, len : Int) -> String {
 
 ///|
 /// Lower a string to linear memory, returns (ptr, len)
-pub fn cabi_lower_string(s : String) -> (Int, Int) {
+pub fn cabi_lower_string(s : String) -> (Int32, Int32) {
   let bytes = @utf8.encode(s)
   let len = bytes.length()
   let ptr = cabi_realloc(0, 0, 1, len)
@@ -142,72 +142,72 @@ pub fn cabi_lower_string(s : String) -> (Int, Int) {
 
 ///|
 /// Read i32 from linear memory
-pub fn cabi_read_i32(ptr : Int) -> Int {
+pub fn cabi_read_i32(ptr : Int32) -> Int32 {
   mem_load32(ptr)
 }
 
 ///|
 /// Write i32 to linear memory
-pub fn cabi_write_i32(ptr : Int, val : Int) -> Unit {
+pub fn cabi_write_i32(ptr : Int32, val : Int32) -> Unit {
   mem_store32(ptr, val)
 }
 
 ///|
 /// Read u8 from linear memory
-pub fn cabi_read_u8(ptr : Int) -> Byte {
+pub fn cabi_read_u8(ptr : Int32) -> Byte {
   mem_load8(ptr).to_byte()
 }
 
 ///|
 /// Write u8 to linear memory
-pub fn cabi_write_u8(ptr : Int, val : Byte) -> Unit {
+pub fn cabi_write_u8(ptr : Int32, val : Byte) -> Unit {
   mem_store8(ptr, val.to_int())
 }
 
 ///|
 /// Read i64 from linear memory
-pub fn cabi_read_i64(ptr : Int) -> Int64 {
+pub fn cabi_read_i64(ptr : Int32) -> Int64 {
   mem_load64(ptr)
 }
 
 ///|
 /// Write i64 to linear memory
-pub fn cabi_write_i64(ptr : Int, val : Int64) -> Unit {
+pub fn cabi_write_i64(ptr : Int32, val : Int64) -> Unit {
   mem_store64(ptr, val)
 }
 
 ///|
 /// Read f32 from linear memory
-pub fn cabi_read_f32(ptr : Int) -> Float {
+pub fn cabi_read_f32(ptr : Int32) -> Float {
   mem_load_f32(ptr)
 }
 
 ///|
 /// Write f32 to linear memory
-pub fn cabi_write_f32(ptr : Int, val : Float) -> Unit {
+pub fn cabi_write_f32(ptr : Int32, val : Float) -> Unit {
   mem_store_f32(ptr, val)
 }
 
 ///|
 /// Read f64 from linear memory
-pub fn cabi_read_f64(ptr : Int) -> Double {
+pub fn cabi_read_f64(ptr : Int32) -> Double {
   mem_load_f64(ptr)
 }
 
 ///|
 /// Write f64 to linear memory
-pub fn cabi_write_f64(ptr : Int, val : Double) -> Unit {
+pub fn cabi_write_f64(ptr : Int32, val : Double) -> Unit {
   mem_store_f64(ptr, val)
 }
 
 ///|
 /// Read flags bitmask from linear memory
-pub fn cabi_read_flags(ptr : Int) -> Int {
+pub fn cabi_read_flags(ptr : Int32) -> Int32 {
   mem_load32(ptr)
 }
 
 ///|
 /// Write flags bitmask to linear memory
-pub fn cabi_write_flags(ptr : Int, val : Int) -> Unit {
+pub fn cabi_write_flags(ptr : Int32, val : Int32) -> Unit {
   mem_store32(ptr, val)
 }

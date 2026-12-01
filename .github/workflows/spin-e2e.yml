@@ -8,13 +8,15 @@ on:
       - ".github/workflows/spin-e2e.yml"
       - "examples/spin-mars-router/**"
       - "src/router/**"
-      - "moon.mod.json"
+      - "moon.mod"
+      - "moon.work"
   pull_request:
     paths:
       - ".github/workflows/spin-e2e.yml"
       - "examples/spin-mars-router/**"
       - "src/router/**"
-      - "moon.mod.json"
+      - "moon.mod"
+      - "moon.work"
   workflow_dispatch:
 
 jobs:
@@ -25,11 +27,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup MoonBit
-        uses: moonbit-community/setup-moonbit@main
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install MoonBit CLI
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -52,16 +53,11 @@ jobs:
           fi
           spin --version
 
-      - name: Install moon-component CLI
-        run: |
-          git clone --depth 1 https://github.com/mizchi/moon-component.git /tmp/moon-component
-          cargo install --path /tmp/moon-component/tools/moon-component
-          moon-component --help >/dev/null
-
       - name: Run spin-mars-router tests
         working-directory: examples/spin-mars-router
         run: |
           moon update
+          moon build --target wasm --release impl
           moon test
           pnpm install --frozen-lockfile
           pnpm exec playwright test

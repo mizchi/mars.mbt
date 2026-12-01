@@ -14,31 +14,31 @@ pub(all) struct TrustedProxyConfig {
 ///|
 /// Default: trust no proxies (most secure)
 pub fn TrustedProxyConfig::none() -> TrustedProxyConfig {
-  { proxies: [], enabled: false }
+  { proxies: [], enabled: false, }
 }
 
 ///|
 /// Trust localhost proxies only
 pub fn TrustedProxyConfig::localhost() -> TrustedProxyConfig {
-  { proxies: ["127.0.0.1", "::1"], enabled: true }
+  { proxies: ["127.0.0.1", "::1"], enabled: true, }
 }
 
 ///|
 /// Trust specific proxy IPs
 pub fn TrustedProxyConfig::trust(proxies : Array[String]) -> TrustedProxyConfig {
-  { proxies, enabled: true }
+  { proxies, enabled: true, }
 }
 
 ///|
 /// Trust all proxies (INSECURE - only for development)
 pub fn TrustedProxyConfig::trust_all() -> TrustedProxyConfig {
-  { proxies: ["0.0.0.0/0"], enabled: true }
+  { proxies: ["0.0.0.0/0"], enabled: true, }
 }
 
 ///|
 /// Check if an IP is a trusted proxy
 fn is_trusted_proxy(ip : String, config : TrustedProxyConfig) -> Bool {
-  if not(config.enabled) {
+  if !config.enabled {
     return false
   }
   for proxy in config.proxies {
@@ -141,7 +141,7 @@ fn ip_matches_cidr(ip : String, cidr : String) -> Bool {
 
 ///|
 /// Find character index in string
-fn find_char(s : String, c : Char) -> Int {
+fn find_char(s : String, c : Char) -> Int32 {
   for i, ch in s {
     if ch == c {
       return i
@@ -152,7 +152,7 @@ fn find_char(s : String, c : Char) -> Int {
 
 ///|
 /// Parse integer from string
-fn parse_int(s : String) -> Int? {
+fn parse_int(s : String) -> Int32? {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {
@@ -183,7 +183,7 @@ fn get_client_ip_secure(
   trusted_proxies : TrustedProxyConfig,
 ) -> String {
   // If no trusted proxies configured, return unknown (safest default)
-  if not(trusted_proxies.enabled) {
+  if !trusted_proxies.enabled {
     return "unknown"
   }
   let ip_header = match ctx.header(header) {
@@ -200,7 +200,7 @@ fn get_client_ip_secure(
   // Walk from right to left, stop at first untrusted IP
   for i = ips.length() - 1; i >= 0; i = i - 1 {
     let ip = safe_trim(ips[i])
-    if not(is_trusted_proxy(ip, trusted_proxies)) {
+    if !is_trusted_proxy(ip, trusted_proxies) {
       return ip
     }
   }
@@ -241,7 +241,7 @@ pub fn ip_filter(options : IpFilterOptions) -> @mars.Handler {
     let matches = ip_matches_any(ip, options.ips)
     if options.whitelist {
       // Whitelist mode: block if NOT in list
-      if not(matches) {
+      if !matches {
         ctx.text("Forbidden", status=403)
       }
       // Blacklist mode: block if in list
@@ -255,18 +255,18 @@ pub fn ip_filter(options : IpFilterOptions) -> @mars.Handler {
 /// IP whitelist middleware
 pub fn ip_whitelist(
   ips : Array[String],
-  ip_header? : String = "X-Forwarded-For",
-  trusted_proxies? : TrustedProxyConfig = TrustedProxyConfig::none(),
+  ip_header~ : String = "X-Forwarded-For",
+  trusted_proxies~ : TrustedProxyConfig = TrustedProxyConfig::none(),
 ) -> @mars.Handler {
-  ip_filter({ ips, ip_header, whitelist: true, trusted_proxies })
+  ip_filter({ ips, ip_header, whitelist: true, trusted_proxies, })
 }
 
 ///|
 /// IP blacklist middleware
 pub fn ip_blacklist(
   ips : Array[String],
-  ip_header? : String = "X-Forwarded-For",
-  trusted_proxies? : TrustedProxyConfig = TrustedProxyConfig::none(),
+  ip_header~ : String = "X-Forwarded-For",
+  trusted_proxies~ : TrustedProxyConfig = TrustedProxyConfig::none(),
 ) -> @mars.Handler {
-  ip_filter({ ips, ip_header, whitelist: false, trusted_proxies })
+  ip_filter({ ips, ip_header, whitelist: false, trusted_proxies, })
 }

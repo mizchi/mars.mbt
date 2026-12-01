@@ -15,12 +15,25 @@ pub(all) enum ApiKeyLocation {
 
 ///|
 /// API key validation result
+#derive(Debug, Eq)
 pub(all) enum ApiKeyResult {
   /// Valid API key with optional metadata
   Valid(String)
   /// Invalid or missing API key
   Invalid
-} derive(Show, Eq)
+}
+
+///|
+pub impl Show for ApiKeyResult with fn output(self, logger) {
+  match self {
+    Valid(s) => {
+      logger.write_string("Valid(\"")
+      logger.write_string(s)
+      logger.write_string("\")")
+    }
+    Invalid => logger.write_string("Invalid")
+  }
+}
 
 ///|
 /// API key options
@@ -32,14 +45,14 @@ pub(all) struct ApiKeyOptions {
   /// Error message for invalid key
   error_message : String
   /// Error status code
-  error_status : Int
+  error_status : Int32
 }
 
 ///|
 /// Create API key options with simple key list
 pub fn ApiKeyOptions::simple(
   keys : Array[String],
-  location? : ApiKeyLocation = Header("X-API-Key"),
+  location~ : ApiKeyLocation = Header("X-API-Key"),
 ) -> ApiKeyOptions {
   {
     location,
@@ -60,9 +73,9 @@ pub fn ApiKeyOptions::simple(
 /// Create API key options with custom validator
 pub fn ApiKeyOptions::custom(
   validate : (String) -> ApiKeyResult,
-  location? : ApiKeyLocation = Header("X-API-Key"),
+  location~ : ApiKeyLocation = Header("X-API-Key"),
 ) -> ApiKeyOptions {
-  { location, validate, error_message: "Invalid API key", error_status: 401 }
+  { location, validate, error_message: "Invalid API key", error_status: 401, }
 }
 
 ///|
@@ -124,7 +137,7 @@ pub fn get_api_key(ctx : @mars.Context) -> String? {
 /// API key middleware with header location (convenience)
 pub fn api_key_header(
   keys : Array[String],
-  header_name? : String = "X-API-Key",
+  header_name~ : String = "X-API-Key",
 ) -> @mars.Handler {
   api_key_auth(
     ApiKeyOptions::simple(keys, location=ApiKeyLocation::Header(header_name)),
@@ -135,7 +148,7 @@ pub fn api_key_header(
 /// API key middleware with query location (convenience)
 pub fn api_key_query(
   keys : Array[String],
-  param_name? : String = "api_key",
+  param_name~ : String = "api_key",
 ) -> @mars.Handler {
   api_key_auth(
     ApiKeyOptions::simple(keys, location=ApiKeyLocation::Query(param_name)),
@@ -146,8 +159,8 @@ pub fn api_key_query(
 /// API key middleware with both header and query (convenience)
 pub fn api_key_both(
   keys : Array[String],
-  header_name? : String = "X-API-Key",
-  param_name? : String = "api_key",
+  header_name~ : String = "X-API-Key",
+  param_name~ : String = "api_key",
 ) -> @mars.Handler {
   api_key_auth(
     ApiKeyOptions::simple(
@@ -159,7 +172,7 @@ pub fn api_key_both(
 
 ///|
 /// Generate a random API key
-pub fn generate_api_key(prefix? : String = "sk_") -> String {
+pub fn generate_api_key(prefix~ : String = "sk_") -> String {
   let rng = @random.Rand::chacha8()
   let buf = StringBuilder::new()
   buf.write_string(prefix)
@@ -175,3 +188,12 @@ pub fn generate_api_key(prefix? : String = "sk_") -> String {
   }
   buf.to_string()
 }
+
+///|
+pub extend ApiKeyResult with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend ApiKeyResult with Eq::{not_equal, equal}
+
+///|
+pub extend ApiKeyResult with Show::{to_string, output}

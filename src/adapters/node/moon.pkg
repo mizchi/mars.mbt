@@ -1,7 +1,0 @@
-import {
-  "mizchi/mars",
-}
-
-options(
-  targets: { "node.mbt": [ "js" ] },
-)

@@ -16,7 +16,7 @@ pub(all) struct CorsOptions {
   /// Allow credentials
   credentials : Bool
   /// Max age for preflight cache (seconds)
-  max_age : Int
+  max_age : Int32
 }
 
 ///|
@@ -41,13 +41,13 @@ pub fn CorsOptions::allow_origin(origin : String) -> CorsOptions {
 ///|
 /// CORS options with credentials
 pub fn CorsOptions::with_credentials(origin : String) -> CorsOptions {
-  { ..CorsOptions::default(), origin, credentials: true }
+  { ..CorsOptions::default(), origin, credentials: true, }
 }
 
 ///|
 /// CORS middleware
 /// WARNING: Using credentials=true with origin="*" is insecure and will be rejected
-pub fn cors(options? : CorsOptions = CorsOptions::default()) -> @mars.Handler {
+pub fn cors(options~ : CorsOptions = CorsOptions::default()) -> @mars.Handler {
   async fn(ctx : @mars.Context) raise Error {
     let request_origin = ctx.header("Origin").unwrap_or("")
 
@@ -74,7 +74,7 @@ pub fn cors(options? : CorsOptions = CorsOptions::default()) -> @mars.Handler {
       if options.credentials {
         ctx.set_header("Access-Control-Allow-Credentials", "true")
       }
-      if not(options.exposed_headers.is_empty()) {
+      if !options.exposed_headers.is_empty() {
         ctx.set_header(
           "Access-Control-Expose-Headers",
           join_array(options.exposed_headers, ", "),

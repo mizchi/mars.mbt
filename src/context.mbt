@@ -24,7 +24,7 @@ pub(all) struct Context {
   /// Response headers to send
   priv response_headers : Map[String, String]
   /// Response status (set before sending)
-  priv mut status : Int
+  priv mut status : Int32
   /// Whether response has been sent
   priv mut response_sent : Bool
 }
@@ -45,6 +45,12 @@ pub fn Context::path(self : Context) -> String {
 /// Get request method
 pub fn Context::meth(self : Context) -> @http.RequestMethod {
   self.request.meth
+}
+
+///|
+/// Get raw HTTP request
+pub fn Context::request(self : Context) -> @http.Request {
+  self.request
 }
 
 ///|
@@ -82,14 +88,14 @@ pub fn Context::env_binding(self : Context, name : String) -> Json? {
 pub fn Context::wait_until(
   self : Context,
   task : async () -> Unit,
-  name? : String = "background",
+  name~ : String = "background",
 ) -> Unit {
   self.exec_ctx.wait_until(task, name~)
 }
 
 ///|
 /// Set response status code
-pub fn Context::set_status(self : Context, status : Int) -> Unit {
+pub fn Context::set_status(self : Context, status : Int32) -> Unit {
   self.status = status
 }
 
@@ -171,10 +177,10 @@ pub fn Context::set_cookie(
   self : Context,
   name : String,
   value : String,
-  max_age? : Int = 86400,
-  path? : String = "/",
-  http_only? : Bool = true,
-  same_site? : String = "Lax",
+  max_age~ : Int32 = 86400,
+  path~ : String = "/",
+  http_only~ : Bool = true,
+  same_site~ : String = "Lax",
 ) -> Unit {
   let cookie = build_set_cookie(
     name,
@@ -197,7 +203,7 @@ pub fn Context::delete_cookie(self : Context, name : String) -> Unit {
 ///|
 /// Parse query string from path
 fn parse_query_string(path : String) -> Map[String, String] {
-  let result : Map[String, String] = {}
+  let result : Map[String, String] = Map::new()
   // Find query string start
   let query_start = find_char(path, '?')
   if query_start < 0 || query_start + 1 >= path.length() {
@@ -221,7 +227,7 @@ fn parse_query_string(path : String) -> Map[String, String] {
 ///|
 /// Parse cookies from Cookie header
 fn parse_cookies(header : String) -> Map[String, String] {
-  let result : Map[String, String] = {}
+  let result : Map[String, String] = Map::new()
   let pairs = split_by_char(header, ';')
   for pair in pairs {
     let trimmed = trim(pair)
@@ -240,7 +246,7 @@ fn parse_cookies(header : String) -> Map[String, String] {
 fn build_set_cookie(
   name : String,
   value : String,
-  max_age~ : Int,
+  max_age~ : Int32,
   path~ : String,
   http_only~ : Bool,
   same_site~ : String,
@@ -269,7 +275,7 @@ fn merge_headers(
   base : Map[String, String],
   extra : Map[String, String],
 ) -> Map[String, String] {
-  let result : Map[String, String] = {}
+  let result : Map[String, String] = Map::new()
   // First, add defaults
   for key, value in extra {
     result.set(key, value)

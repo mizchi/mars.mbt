@@ -27,7 +27,7 @@ async fn main {
     let body = ctx.body_json()
     ctx.json({ "created": true }, status=201)
   })
-  app.serve(@socket.Addr::new("127.0.0.1", 3000)!)
+  app.serve(host="127.0.0.1", port=3000)
 }
 ```
 
@@ -235,7 +235,7 @@ let env = @mars.MapEnv::new()
   .with_var("ENV", "production")
 
 let exec_ctx = @mars.ExecutionContext::new()
-app.serve_with_env(addr, env, exec_ctx)
+app.serve_with_env(host="127.0.0.1", port=3000, env, exec_ctx)
 
 // In handler
 ctx.env_var("API_KEY")  // -> String?
@@ -349,6 +349,25 @@ app..get("/events", async fn(ctx) {
 })
 ```
 
+## WebSocket (native)
+
+`mizchi/x/websocket` currently focuses on client APIs.  
+For server-side WebSocket endpoints, use `moonbitlang/async/websocket` with
+`ctx.request()` and `ctx.conn()`:
+
+```moonbit
+import "moonbitlang/async/websocket" @websocket
+
+app.get("/ws", async fn(ctx) {
+  let ws = @websocket.from_http_server(ctx.request(), ctx.conn())
+  defer ws.close()
+  for {
+    let msg = ws.recv()
+    ws..start_message(msg.kind)..write_reader(msg).end_message()
+  }
+})
+```
+
 ## Project Structure
 
 ```
@@ -373,6 +392,13 @@ src/
     ├── types.mbt
     └── generator.mbt
 ```
+
+## Benchmarks
+
+Run `just bench` for the Mars/Hono comparison, `just bench-compare a71bade`
+to include a Git baseline, or `just bench-router native` for the native router
+microbenchmarks. See the [implementation review and measured results](docs/implementation-benchmark.md)
+for conditions, raw samples, and reproduction commands.
 
 ## License
 

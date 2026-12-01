@@ -18,17 +18,18 @@ pub(all) struct OAuth2Config {
 pub(all) struct OAuth2Token {
   access_token : String
   token_type : String
-  expires_in : Int
+  expires_in : Int32
   refresh_token : String
   scope : String
 }
 
 ///|
 /// OAuth2 error
+#derive(Debug, Eq)
 pub(all) enum OAuth2Error {
   InvalidResponse(String)
   MissingField(String)
-} derive(Show, Eq)
+}
 
 ///|
 /// URL encode a string for OAuth2
@@ -55,7 +56,7 @@ fn url_encode_oauth2(s : String) -> String {
 
 ///|
 /// Get hex character
-fn hex_char(n : Int) -> Char {
+fn hex_char(n : Int32) -> Char {
   if n < 10 {
     ('0'.to_int() + n).unsafe_to_char()
   } else {
@@ -78,7 +79,7 @@ pub fn oauth2_authorization_url(
   url.write_string("&redirect_uri=")
   url.write_string(url_encode_oauth2(config.redirect_uri))
   url.write_string("&response_type=code")
-  if not(scope.is_empty()) {
+  if !scope.is_empty() {
     url.write_string("&scope=")
     url.write_string(url_encode_oauth2(scope))
   }
@@ -168,7 +169,7 @@ pub fn oauth2_parse_token(
     Some(String(s)) => s
     _ => ""
   }
-  Ok({ access_token, token_type, expires_in, refresh_token, scope })
+  Ok({ access_token, token_type, expires_in, refresh_token, scope, })
 }
 
 ///|
@@ -193,7 +194,7 @@ pub fn oauth2_github(
   client_id : String,
   client_secret : String,
   redirect_uri : String,
-  scopes? : Array[String] = ["read:user", "user:email"],
+  scopes~ : Array[String] = ["read:user", "user:email"],
 ) -> OAuth2Config {
   {
     client_id,
@@ -211,7 +212,7 @@ pub fn oauth2_google(
   client_id : String,
   client_secret : String,
   redirect_uri : String,
-  scopes? : Array[String] = ["openid", "profile", "email"],
+  scopes~ : Array[String] = ["openid", "profile", "email"],
 ) -> OAuth2Config {
   {
     client_id,
@@ -231,13 +232,19 @@ pub fn oauth2_bearer(validate : (String) -> Bool) -> @mars.Handler {
       ctx.text("Unauthorized", status=401)
       return
     }
-    if not(auth.has_prefix("Bearer ")) {
+    if !auth.has_prefix("Bearer ") {
       ctx.text("Unauthorized", status=401)
       return
     }
     let token = safe_substring_from(auth, 7)
-    if not(validate(token)) {
+    if !validate(token) {
       ctx.text("Unauthorized", status=401)
     }
   }
 }
+
+///|
+pub extend OAuth2Error with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+pub extend OAuth2Error with Eq::{not_equal, equal}

@@ -1,21 +1,16 @@
 import {
+  "moonbitlang/core/debug",
   "mizchi/mars",
-  "mizchi/mars/adapters/bun" @bun_adapters,
-  "mizchi/mars/adapters/deno" @deno_adapters,
-  "mizchi/mars/adapters/node" @node_adapters,
+  "moonbitlang/async",
 }
 
-warnings = "-0024"
+warnings = "-0024-0020"
 
 options(
   targets: {
     "bun.mbt": [ "js" ],
-    "bun_runtime_test.mbt": [ "js" ],
     "deno.mbt": [ "js" ],
-    "deno_deploy.mbt": [ "js" ],
-    "deno_deploy_runtime_test.mbt": [ "js" ],
-    "deno_runtime_test.mbt": [ "js" ],
+    "js_runtime_test.mbt": [ "js" ],
     "node.mbt": [ "js" ],
-    "node_runtime_test.mbt": [ "js" ],
   },
 )

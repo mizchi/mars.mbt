@@ -12,19 +12,19 @@ pub(all) struct SseEvent {
   /// Event ID (optional)
   id : String
   /// Retry interval in milliseconds (optional)
-  retry : Int
+  retry : Int32
 }
 
 ///|
 /// Create a simple SSE event with just data
 pub fn SseEvent::data(data : String) -> SseEvent {
-  { event: "", data, id: "", retry: 0 }
+  { event: "", data, id: "", retry: 0, }
 }
 
 ///|
 /// Create an SSE event with type and data
 pub fn SseEvent::new(event : String, data : String) -> SseEvent {
-  { event, data, id: "", retry: 0 }
+  { event, data, id: "", retry: 0, }
 }
 
 ///|
@@ -33,21 +33,21 @@ pub fn SseEvent::full(
   event : String,
   data : String,
   id : String,
-  retry : Int,
+  retry : Int32,
 ) -> SseEvent {
-  { event, data, id, retry }
+  { event, data, id, retry, }
 }
 
 ///|
 /// Format SSE event as string
 pub fn SseEvent::format(self : SseEvent) -> String {
   let buf = StringBuilder::new()
-  if not(self.id.is_empty()) {
+  if !self.id.is_empty() {
     buf.write_string("id: ")
     buf.write_string(self.id)
     buf.write_char('\n')
   }
-  if not(self.event.is_empty()) {
+  if !self.event.is_empty() {
     buf.write_string("event: ")
     buf.write_string(self.event)
     buf.write_char('\n')
@@ -96,7 +96,7 @@ pub(all) struct SseStream {
 ///|
 /// Create a new SSE stream
 pub fn SseStream::new(ctx : @mars.Context) -> SseStream {
-  { ctx, closed: false }
+  { ctx, closed: false, }
 }
 
 ///|
