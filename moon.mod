@@ -1,6 +1,6 @@
 name = "mizchi/mars"
 
-version = "0.3.12"
+version = "0.3.14"
 
 import {
   "moonbitlang/async@0.22.11",
